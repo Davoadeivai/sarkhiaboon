@@ -16,8 +16,8 @@ Read these before doing any work:
 - **Try-on model licence:** CatVTON is CC BY-NC-SA (non-commercial). Do not deploy it for this app without written permission; candidates in PROJECT_CONTEXT.
 - **Production deploy:** `deploy/` (compose prod, nginx, certbot, backups) + Persian guide `docs/DEPLOY.md` (§10). Use `select_for_update(of=("self",))` whenever the query has `select_related` on a nullable FK (PostgreSQL rejects it; SQLite hides it).
 - **Client (Nov 2026):** already has Enamad, SMS panel, a **direct bank gateway** (not Zarinpal), domain and server. Pending: bank name and SMS provider → new classes in `orders/gateways.py` / `accounts/sms.py`.
-- **Next:** (a) run the app on real Android/iOS devices, (b) GPU worker for RunPod Serverless once the model licence is decided (see PROJECT_CONTEXT), (c) client-doc updates once price, payment terms and scope are confirmed.
-- Not yet done: Docker images never built (Docker Hub unreachable here; config verified without Docker); RunPod / Kavenegar / Zarinpal only tested against mocked HTTP; blur threshold needs calibration on real photos; shoes unsupported by engine.
+- **Next:** (a) run the app on real Android/iOS devices, (b) real FASHN test with the client key + vendor panel once the contract addendum is signed, (c) client-doc updates once price, payment terms and scope are confirmed.
+- Not yet done: Docker images never built (Docker Hub unreachable here; config verified without Docker); RunPod / Kavenegar / Zarinpal only tested against mocked HTTP; FASHN only tested against mocked HTTP (needs the client key); blur threshold needs calibration on real photos.
 
 ## Layout
 ```
