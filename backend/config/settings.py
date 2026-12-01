@@ -254,6 +254,18 @@ TRYON = {
     "RUNPOD_API_KEY": env("RUNPOD_API_KEY", ""),
     "RUNPOD_BASE_URL": env("RUNPOD_BASE_URL", "https://api.runpod.ai/v2"),
     "RUNPOD_POLL_INTERVAL_SECONDS": env_int("RUNPOD_POLL_INTERVAL_SECONDS", 2),
+    # FASHN API (apps.tryon.providers.fashn.FashnProvider)
+    "FASHN_API_KEY": env("FASHN_API_KEY", ""),
+    "FASHN_BASE_URL": env("FASHN_BASE_URL", "https://api.fashn.ai/v1"),
+    "FASHN_POLL_INTERVAL_SECONDS": env_int("FASHN_POLL_INTERVAL_SECONDS", 2),
+    "FASHN_CLOTHING_MODEL": env("FASHN_CLOTHING_MODEL", "tryon-v1.6"),
+    "FASHN_MODE": env("FASHN_MODE", "balanced"),  # performance | balanced | quality
+    "FASHN_GARMENT_PHOTO_TYPE": env("FASHN_GARMENT_PHOTO_TYPE", "auto"),  # auto | flat-lay | model
+    "FASHN_MODERATION_LEVEL": env("FASHN_MODERATION_LEVEL", "permissive"),
+    "FASHN_SHOES_MODEL": env("FASHN_SHOES_MODEL", "tryon-max"),
+    "FASHN_MAX_MODE": env("FASHN_MAX_MODE", "fast"),  # fast | balanced | quality
+    "FASHN_MAX_RESOLUTION": env("FASHN_MAX_RESOLUTION", "1k"),  # 1k | 2k | 4k
+    "FASHN_OUTPUT_FORMAT": env("FASHN_OUTPUT_FORMAT", "jpeg"),
     "PROVIDER_TIMEOUT_SECONDS": env_int("TRYON_PROVIDER_TIMEOUT_SECONDS", 180),
     "MAX_RETRIES": env_int("TRYON_MAX_RETRIES", 2),
     "MOCK_DELAY_SECONDS": float(env("TRYON_MOCK_DELAY_SECONDS", "0")),

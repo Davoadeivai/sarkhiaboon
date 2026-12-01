@@ -8,9 +8,11 @@ Read these before doing any work:
 2. `docs/DEVELOPMENT_LOG.md` — full technical build log of the backend (Persian). **Every part you build gets a section added here**, with complete explanation (files, decisions and why, endpoints, tests, known limits). This is a standing requirement from Davoad.
 
 ## Status
-- **Backend: done and verified** (Django API — accounts, catalog, try-on, orders/payment). 139 tests pass (also on PostgreSQL 16), live e2e journey 27 checks (also behind nginx/HTTPS with real Celery), OpenAPI schema clean (`--fail-on-warn`).
+- **Backend: done and verified** (Django API — accounts, catalog, try-on, orders/payment). 148 tests pass (also on PostgreSQL 16), live e2e journey 27 checks (also behind nginx/HTTPS with real Celery), OpenAPI schema clean (`--fail-on-warn`).
 - **Mobile app: built** (`mobile/`, Expo SDK 58 + TypeScript + Expo Router). All screens done; full customer journey verified on the web build against the live backend (DEVELOPMENT_LOG §7). Push notifications (`apps/notifications`, `lib/push.ts`) and offline catalog cache (`lib/offline.ts`) built (DEVELOPMENT_LOG §11–12). Not yet run on a physical device; push needs `extra.eas.projectId` in app.json.
 - **Store layout (Nov 2026, client request):** red entry screens; home = 3 top slides + category photo tiles + ad slides; category pages with subcategories (مانتو → مدرسه/اداری/مجلسی/راحتی) and their own sliders; products belong to registered shops (`Shop`) and open the shop page; ad slides while try-on runs; try-on results stay in-app only (no share/download, memory-only image cache). DEVELOPMENT_LOG §8.
+- **Try-on engine:** FASHN API provider built (`providers/fashn.py`, §13): v1.6 for clothes, tryon-max for shoes; waiting for the client's API key.
+- **Hosting (Dec 2026):** client bought a Mihan Web Host cPanel Python host (200 MB) for botiksarekhiabon.ir — NOT usable; asked to convert to a Linux VPS (4 vCPU / 8 GB / 160 GB NVMe, Ubuntu 24.04, root, Docker).
 - **Try-on model licence:** CatVTON is CC BY-NC-SA (non-commercial). Do not deploy it for this app without written permission; candidates in PROJECT_CONTEXT.
 - **Production deploy:** `deploy/` (compose prod, nginx, certbot, backups) + Persian guide `docs/DEPLOY.md` (§10). Use `select_for_update(of=("self",))` whenever the query has `select_related` on a nullable FK (PostgreSQL rejects it; SQLite hides it).
 - **Client (Nov 2026):** already has Enamad, SMS panel, a **direct bank gateway** (not Zarinpal), domain and server. Pending: bank name and SMS provider → new classes in `orders/gateways.py` / `accounts/sms.py`.
@@ -24,7 +26,7 @@ backend/            Django project (manage.py here)
   apps/core         base model, pagination, exception handler, OptionalJWTAuthentication, testing helpers
   apps/accounts     phone + OTP login, guest users, guest→user merge (signal `guest_merged`)
   apps/catalog      categories, shops, products, variants, banners, favorites, seed_demo; catalog_template + import_catalog (client Excel)
-  apps/tryon        person photos, try-on jobs, swappable providers (mock / RunPod), quotas, cache
+  apps/tryon        person photos, try-on jobs, swappable providers (mock / RunPod / FASHN), quotas, cache
   apps/orders       cart, addresses, checkout (stock reservation), payment gateways (sandbox / Zarinpal)
   apps/notifications push devices + swappable PUSH_BACKEND (log / Expo); pushes on try-on finished and order status
   scripts/smoke_test.py   live HTTP end-to-end journey
