@@ -13,6 +13,16 @@
 | فایل Compose (`docker compose config`) و اسکریپت‌ها (بررسی نحو) | ✅ |
 | ساخت و اجرای خود ایمیج‌های Docker و گرفتن گواهی واقعی Let's Encrypt | ❌ در محیط توسعه دسترسی به Docker Hub نبود؛ اولین اجرا روی سرور کارفرما انجام می‌شود |
 
+## راه سریع: یک دستور (`deploy/bootstrap.sh`)
+
+روی سرور تازه (Ubuntu، کاربر root)، پس از ساخت رکورد A دامنه:
+```bash
+apt-get update -y && apt-get install -y git
+git clone https://github.com/Davoadeivai/sarkhiaboon.git /opt/sarkhiaboon
+bash /opt/sarkhiaboon/deploy/bootstrap.sh api.botiksarekhiabon.ir <ایمیل-شما>
+```
+به‌روزرسانی سیستم، فایروال (۲۲/۸۰/۴۴۳)، Docker با آینه‌ی ایرانی، ساخت `.env` با رمزهای تصادفی، گواهی HTTPS، اجرا، داده‌ی نمونه و بررسی سلامت را انجام می‌دهد. اگر DNS آماده نباشد متوقف می‌شود و می‌گوید چه کنید؛ اجرای دوباره امن است. مراحل دستی در ادامه آمده است.
+
 ## ۱. پیش‌نیازها
 
 - **سرور:** Ubuntu 22.04 یا 24.04؛ حداقل ۲ هسته، ۴ گیگ RAM، ۴۰ گیگ دیسک.
