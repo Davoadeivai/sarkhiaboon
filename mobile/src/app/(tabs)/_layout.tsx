@@ -37,7 +37,7 @@ function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         const tab = TABS.find((t) => t.name === route.name);
         if (!tab) return null;
         const focused = state.index === i;
-        const color = focused ? colors.ink : colors.faint;
+        const color = focused ? colors.ink : colors.mute;
         return (
           <Pressable
             key={route.key}
@@ -50,8 +50,15 @@ function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
             }}
             style={{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: 2 }}
           >
-            <View>
-              <Icon name={tab.icon} color={color} strokeWidth={focused ? 2.1 : 1.75} />
+            <View
+              style={
+                // The closet holds try-on results, so it carries the arch and stands above the bar.
+                tab.name === 'closet'
+                  ? { width: 52, height: 58, marginTop: -34, paddingTop: 6, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderBottomLeftRadius: 6, borderBottomRightRadius: 6, backgroundColor: colors.firouzeh, alignItems: 'center', justifyContent: 'center' }
+                  : undefined
+              }
+            >
+              <Icon name={tab.icon} color={tab.name === 'closet' ? '#FFFFFF' : color} strokeWidth={focused ? 2.1 : 1.75} />
               {tab.name === 'cart' && count > 0 && (
                 <View
                   style={{

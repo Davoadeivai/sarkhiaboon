@@ -36,6 +36,7 @@ export const fonts = {
 export const type = {
   hero: { fontFamily: fonts.display, fontSize: 40, lineHeight: 56 },
   title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 40 },
+  section: { fontFamily: fonts.display, fontSize: 23, lineHeight: 34 },
   heading: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 30 },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 26 },
   bodyStrong: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 26 },

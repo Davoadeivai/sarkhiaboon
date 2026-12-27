@@ -50,6 +50,11 @@ export function ProductCard({
         ) : (
           <View style={{ width, height, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.porcelain }}>{image}</View>
         )}
+        {product.discount_percent > 0 && product.in_stock && (
+          <View style={{ position: 'absolute', bottom: 12, start: 8 }}>
+            <DiscountTag percent={product.discount_percent} />
+          </View>
+        )}
         {!product.in_stock && (
           <View style={{ position: 'absolute', bottom: 8, start: 8, end: 8, backgroundColor: 'rgba(28,26,43,0.78)', borderRadius: radius.sm, paddingVertical: 2 }}>
             <T variant="tiny" color="#FFFFFF" center>
@@ -77,13 +82,15 @@ export function ProductCard({
         )}
       </View>
       <View style={{ paddingTop: space.sm, gap: 2 }}>
-        <T variant="small" numberOfLines={1}>
+        <T variant="bodyStrong" numberOfLines={1}>
           {product.name}
         </T>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <DiscountTag percent={product.discount_percent} />
-          <Price price={product.price} compareAt={product.compare_at_price} />
-        </View>
+        {product.shop && (
+          <T variant="tiny" color={colors.mute} numberOfLines={1}>
+            {product.shop.name}
+          </T>
+        )}
+        <Price price={product.price} compareAt={product.compare_at_price} />
       </View>
     </Pressable>
   );

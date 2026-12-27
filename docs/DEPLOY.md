@@ -9,9 +9,10 @@
 |---|---|
 | تنظیمات nginx (HTTPS، هدایت HTTP، فایل‌های static و media، هدرهای حریم خصوصی) | ✅ با nginx واقعی و گواهی آزمایشی اجرا شد |
 | سرور با `DEBUG=false` روی PostgreSQL + Redis + Celery واقعی + gunicorn پشت nginx | ✅ مسیر کامل مشتری: **۲۷ از ۲۷ بررسی موفق** |
-| همه‌ی ۱۲۹ تست خودکار روی PostgreSQL | ✅ |
+| تست‌های خودکار روی PostgreSQL (۱۲۹ تست در زمان آن اجرا) | ✅ |
 | فایل Compose (`docker compose config`) و اسکریپت‌ها (بررسی نحو) | ✅ |
-| ساخت و اجرای خود ایمیج‌های Docker و گرفتن گواهی واقعی Let's Encrypt | ❌ در محیط توسعه دسترسی به Docker Hub نبود؛ اولین اجرا روی سرور کارفرما انجام می‌شود |
+| ساخت و اجرای ایمیج‌های Docker و گواهی واقعی Let's Encrypt | ✅ ۶ دی ۱۴۰۵ روی سرور کارفرما (api.botiksarekhiabon.ir) |
+| خود اسکریپت `bootstrap.sh` | ❌ روی سرور کارفرما مراحل دستی اجرا شد؛ اسکریپت هنوز امتحان نشده |
 
 ## راه سریع: یک دستور (`deploy/bootstrap.sh`)
 
@@ -87,6 +88,25 @@ curl https://<دامنه>/health/             # {"status": "ok", "database": tru
 **اپ موبایل:** در ساخت نسخه‌ی نهایی، `EXPO_PUBLIC_API_URL=https://<دامنه>` تنظیم شود.
 
 پس از اطمینان از کارکرد HTTPS، در `.env` مقدار `DJANGO_HSTS_SECONDS=31536000` را بگذارید و `./deploy/prod.sh up -d` بزنید.
+
+### نسخه‌ی وب اپ (اختیاری)
+
+اپ موبایل را می‌توان روی همین سرور، روی یک زیردامنه‌ی جدا (مثلاً `app.<دامنه>`) گذاشت:
+
+1. رکورد A زیردامنه ← IP سرور.
+2. گواهی (nginx باید در حال اجرا باشد):
+   ```bash
+   ./deploy/prod.sh run --rm --entrypoint certbot certbot certonly --webroot -w /var/www/certbot -d app.<دامنه>
+   ```
+3. **بعد از** گرفتن گواهی، در `.env`: `APP_DOMAIN=app.<دامنه>`، `CORS_ALLOWED_ORIGINS=https://app.<دامنه>` و `PAYMENT_RESULT_URL=https://app.<دامنه>/payment/result`.
+4. ساخت روی لپ‌تاپ و انتقال خروجی به `deploy/web/` سرور:
+   ```bash
+   cd mobile && EXPO_PUBLIC_API_URL=https://app.<دامنه> npx expo export --platform web --output-dir dist-web
+   ```
+5. `./deploy/prod.sh up -d`
+
+نسخه‌ی وب API را از دامنه‌ی خودش صدا می‌زند (`/api/` در `app.conf.template`). اپ اندروید/iOS همان `https://api.<دامنه>` را می‌گیرد.
+**هنگام انتشار اپ گوشی:** `PAYMENT_RESULT_URL` یک مقدار برای همه است؛ برای برگشت به اپ گوشی باید `sarkhiaboon://payment/result` شود، و آن‌وقت نسخه‌ی وب به صفحه‌ی نتیجه برنمی‌گردد.
 
 ## ۶. به‌روزرسانی
 

@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, Pressable, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Arch } from '@/components/Arch';
 import { Chip, EmptyState, ErrorState, Loading, T } from '@/components/ui';
+import { useScreenWidth } from '@/lib/layout';
 import { faDigits } from '@/lib/format';
 import { useCloset, useQuota } from '@/lib/queries';
 import type { TryOnJob } from '@/lib/types';
@@ -15,7 +16,7 @@ const STATUS: Record<string, string> = { queued: 'در صف', processing: 'در 
 
 export default function ClosetScreen() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const width = useScreenWidth();
   const [savedOnly, setSavedOnly] = useState(true);
   const closet = useCloset(savedOnly);
   const quota = useQuota();

@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, FlatList, PanResponder, Pressable, ScrollView, View } from 'react-native';
+import { AccessibilityInfo, FlatList, PanResponder, Pressable, ScrollView, View } from 'react-native';
 
 import { faDigits } from '@/lib/format';
 import { openLink } from '@/lib/links';
@@ -14,52 +15,49 @@ import { T } from './ui';
  * Slider of up to a few banners: one slide at a time, advances by itself every
  * few seconds, swipe or tap the dots to change. (One slide in view instead of a
  * scrolled strip keeps it identical on Android, iOS and the web in RTL.)
+ * The frame follows the first image's own shape (wide or tall), so artwork is
+ * never cropped through its text; `ratio` is the height/width used until it loads.
  */
 export function BannerCarousel({
   banners,
   width,
   interval = 4500,
   height: fixedHeight,
+  ratio = 0.5,
 }: {
   banners: Banner[];
   width: number;
   interval?: number;
   height?: number;
+  ratio?: number;
 }) {
   const [page, setPage] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const fade = useRef(new Animated.Value(1)).current;
+  const [artRatio, setArtRatio] = useState<number | null>(null);
   const paused = useRef(false);
   const itemW = width - GUTTER * 2;
-  const height = fixedHeight ?? Math.round(itemW * 0.5);
+  const height = fixedHeight ?? Math.round(itemW * (artRatio ?? ratio));
   const count = banners.length;
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
   }, []);
 
-  const go = useCallback(
-    (next: number) => {
-      const target = (next + count) % count;
-      if (reduceMotion) {
-        setPage(target);
-        return;
-      }
-      Animated.timing(fade, { toValue: 0.15, duration: 160, useNativeDriver: true }).start(() => {
-        setPage(target);
-        Animated.timing(fade, { toValue: 1, duration: 260, useNativeDriver: true }).start();
-      });
-    },
-    [count, fade, reduceMotion],
-  );
+  // Have the other slides ready, so the crossfade never shows an empty frame.
+  const urls = banners.map((b) => b.image).join('|');
+  useEffect(() => {
+    if (urls) Image.prefetch(urls.split('|')).catch(() => {});
+  }, [urls]);
+
+  const go = useCallback((next: number) => setPage((next + count) % count), [count]);
 
   useEffect(() => {
-    if (count < 2) return;
+    if (count < 2 || reduceMotion) return;
     const id = setInterval(() => {
       if (!paused.current) go(page + 1);
     }, interval);
     return () => clearInterval(id);
-  }, [count, go, interval, page]);
+  }, [count, go, interval, page, reduceMotion]);
 
   // Swipe: in RTL, swiping toward the right shows the next slide.
   const pan = useMemo(
@@ -82,20 +80,28 @@ export function BannerCarousel({
   );
 
   if (!count) return null;
-  const item = banners[Math.min(page, count - 1)];
+  const index = Math.min(page, count - 1);
+  const item = banners[index];
   return (
-    <View style={{ gap: space.sm, paddingHorizontal: GUTTER }}>
+    <View style={{ gap: space.md, paddingHorizontal: GUTTER }}>
       <View {...pan.panHandlers}>
         <Pressable
           accessibilityRole={item.link.type === 'none' ? 'image' : 'link'}
           accessibilityLabel={item.title}
-          accessibilityHint={count > 1 ? `اسلاید ${faDigits(page + 1)} از ${faDigits(count)}` : undefined}
+          accessibilityHint={count > 1 ? `اسلاید ${faDigits(index + 1)} از ${faDigits(count)}` : undefined}
           onPress={() => openLink(item.link)}
           style={{ width: itemW, height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.line }}
         >
-          <Animated.View style={{ flex: 1, opacity: fade }}>
-            <Image source={{ uri: item.image }} style={{ width: itemW, height }} contentFit="cover" transition={200} />
-          </Animated.View>
+          <Image
+            source={{ uri: item.image }}
+            style={{ width: itemW, height }}
+            contentFit="cover"
+            transition={reduceMotion ? 0 : 600}
+            onLoad={(e) => {
+              const { width: w, height: h } = e.source;
+              if (index === 0 && w > 0) setArtRatio(Math.max(0.4, Math.min(1.3, h / w)));
+            }}
+          />
         </Pressable>
       </View>
       {count > 1 && (
@@ -105,10 +111,10 @@ export function BannerCarousel({
               key={b.id}
               accessibilityRole="button"
               accessibilityLabel={`اسلاید ${faDigits(i + 1)}`}
-              accessibilityState={{ selected: i === page }}
+              accessibilityState={{ selected: i === index }}
               hitSlop={8}
               onPress={() => go(i)}
-              style={{ width: i === page ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === page ? colors.ink : colors.line }}
+              style={{ width: i === index ? 22 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? colors.ink : colors.faint }}
             />
           ))}
         </View>
@@ -117,36 +123,67 @@ export function BannerCarousel({
   );
 }
 
-/** Photo tiles for clothing categories (home) and subcategories (category page). */
-export function CategoryTiles({
-  categories,
-  width,
-  columns = 3,
-}: {
-  categories: { id: number; name: string; slug: string; image: string | null }[];
-  width: number;
-  columns?: number;
-}) {
-  const tileW = Math.floor((width - GUTTER * 2 - space.md * (columns - 1)) / columns);
-  const tileH = Math.round(tileW * 1.22);
+interface TileCategory {
+  id: number;
+  name: string;
+  slug: string;
+  image: string | null;
+}
+
+function CategoryTile({ category: c, width, height, large }: { category: TileCategory; width: number; height: number; large?: boolean }) {
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: GUTTER, columnGap: space.md, rowGap: space.lg }}>
-      {categories.map((c) => (
-        <Pressable
-          key={c.id}
-          accessibilityRole="link"
-          accessibilityLabel={c.name}
-          onPress={() => router.push({ pathname: '/category/[slug]', params: { slug: c.slug } })}
-          style={({ pressed }) => ({ width: tileW, gap: space.xs, opacity: pressed ? 0.85 : 1 })}
-        >
-          <View style={{ width: tileW, height: tileH, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.line }}>
-            {c.image && <Image source={{ uri: c.image }} style={{ width: tileW, height: tileH }} contentFit="cover" transition={200} />}
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={c.name}
+      onPress={() => router.push({ pathname: '/category/[slug]', params: { slug: c.slug } })}
+      style={({ pressed }) => ({ width, height, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.inkSoft, opacity: pressed ? 0.85 : 1 })}
+    >
+      {c.image && <Image source={{ uri: c.image }} style={{ width, height }} contentFit="cover" contentPosition="top" transition={200} />}
+      <LinearGradient colors={['rgba(28,26,43,0)', 'rgba(28,26,43,0.82)']} style={{ position: 'absolute', start: 0, end: 0, bottom: 0, height: '60%' }} />
+      <View style={{ position: 'absolute', start: space.md, end: space.md, bottom: space.sm }}>
+        <T variant={large ? 'title' : 'section'} color="#FFFFFF" numberOfLines={2} style={large ? undefined : { fontSize: width < 130 ? 17 : 21, lineHeight: width < 130 ? 25 : 30 }}>
+          {c.name}
+        </T>
+      </View>
+    </Pressable>
+  );
+}
+
+/** Rows of the category mosaic: one wide lead tile, then pairs, closing with a row of three. */
+function mosaicRows(n: number): number[] {
+  const rows: number[] = [];
+  let left = n;
+  if (n % 2 === 1 || n >= 6) {
+    rows.push(1);
+    left -= 1;
+  }
+  while (left > 3) {
+    rows.push(2);
+    left -= 2;
+  }
+  if (left > 0) rows.push(left);
+  return rows;
+}
+
+/** Photo tiles for clothing categories (home, `mosaic`) and subcategories (category page). */
+export function CategoryTiles({ categories, width, mosaic }: { categories: TileCategory[]; width: number; mosaic?: boolean }) {
+  const inner = width - GUTTER * 2;
+  const rows = mosaic ? mosaicRows(categories.length) : Array.from({ length: Math.ceil(categories.length / 2) }, () => 2);
+  let at = 0;
+  return (
+    <View style={{ paddingHorizontal: GUTTER, gap: space.sm }}>
+      {rows.map((n, r) => {
+        const items = categories.slice(at, (at += n));
+        const w = Math.floor((inner - space.sm * (n - 1)) / n);
+        const h = Math.round(n === 1 ? w * 0.72 : n === 2 ? w * 1.2 : w * 1.35);
+        return (
+          <View key={r} style={{ flexDirection: 'row', gap: space.sm }}>
+            {items.map((c) => (
+              <CategoryTile key={c.id} category={c} width={w} height={h} large={n === 1} />
+            ))}
           </View>
-          <T variant={columns <= 2 ? 'bodyStrong' : 'smallStrong'} center numberOfLines={1}>
-            {c.name}
-          </T>
-        </Pressable>
-      ))}
+        );
+      })}
     </View>
   );
 }

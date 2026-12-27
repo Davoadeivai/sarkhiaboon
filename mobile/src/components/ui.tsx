@@ -20,18 +20,25 @@ import { Icon, type IconName } from './Icon';
 
 type Variant = keyof typeof type;
 
+/** Prefix seed_demo puts on demo names (kept in the data so they can be removed later). */
+export const SAMPLE_TAG = '[نمونه] ';
+
 export function T({
   variant = 'body',
   color = colors.ink,
   center,
   style,
+  children,
   ...rest
 }: TextProps & { variant?: Variant; color?: string; center?: boolean }) {
   return (
     <Text
       {...rest}
       style={[type[variant], { color, writingDirection: 'rtl' }, center && { textAlign: 'center' }, style]}
-    />
+    >
+      {/* Demo rows are tagged in the database; the home page says so once instead of on every name. */}
+      {typeof children === 'string' ? children.replaceAll(SAMPLE_TAG, '') : children}
+    </Text>
   );
 }
 
@@ -142,10 +149,20 @@ export function IconButton({
 
 /* ---------------- Price ---------------- */
 
-export function Price({ price, compareAt, size = 'md' }: { price: number; compareAt?: number | null; size?: 'md' | 'lg' }) {
+export function Price({
+  price,
+  compareAt,
+  size = 'md',
+  color,
+}: {
+  price: number;
+  compareAt?: number | null;
+  size?: 'md' | 'lg';
+  color?: string;
+}) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: space.sm }}>
-      <T variant={size === 'lg' ? 'heading' : 'smallStrong'}>{toman(price)}</T>
+      <T variant={size === 'lg' ? 'heading' : 'bodyStrong'} color={color}>{toman(price)}</T>
       {!!compareAt && compareAt > price && (
         <T variant="tiny" color={colors.faint} style={{ textDecorationLine: 'line-through' }}>
           {faNumber(compareAt)}
@@ -207,7 +224,9 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
         marginBottom: space.md,
       }}
     >
-      <T variant="heading">{title}</T>
+      <T variant="section" accessibilityRole="header">
+        {title}
+      </T>
       {action && (
         <Pressable accessibilityRole="button" onPress={onAction} hitSlop={10} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
           <T variant="smallStrong" color={colors.firouzeh}>

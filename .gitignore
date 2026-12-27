@@ -10,3 +10,5 @@ backend/staticfiles/
 
 # production backups
 deploy/backups/
+deploy/web/
+mobile/dist-web/

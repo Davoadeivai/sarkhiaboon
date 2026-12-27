@@ -111,13 +111,13 @@ export default function CartScreen() {
       </ScrollView>
 
       {!empty && (
-        <View style={{ paddingHorizontal: GUTTER, paddingVertical: space.md, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line, gap: space.xs }}>
+        <View style={{ paddingHorizontal: GUTTER, paddingTop: space.md, paddingBottom: 36 /* clears the raised closet tab */, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line, gap: space.xs }}>
           {isGuest(user) ? (
             <>
-              <Button label="ورود و ادامه‌ی خرید" size="lg" onPress={() => router.push({ pathname: '/login', params: { next: '/checkout' } })} />
               <T variant="tiny" color={colors.mute} center>
                 برای ثبت سفارش، شماره موبایلت را تأیید کن. سبد و کمدت حفظ می‌شود.
               </T>
+              <Button label="ورود و ادامه‌ی خرید" size="lg" onPress={() => router.push({ pathname: '/login', params: { next: '/checkout' } })} />
             </>
           ) : (
             <Button label="ادامه‌ی خرید" size="lg" onPress={() => router.push('/checkout')} />

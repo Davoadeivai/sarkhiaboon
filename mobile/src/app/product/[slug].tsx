@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { ArchImage } from '@/components/Arch';
 import { BottomBar, ScreenHeader } from '@/components/Screen';
 import { Button, Chip, DiscountTag, ErrorState, IconButton, Loading, Notice, Price, T } from '@/components/ui';
+import { useScreenWidth } from '@/lib/layout';
 import { faDigits } from '@/lib/format';
 import { useAddToCart, useProduct, useToggleFavorite } from '@/lib/queries';
 import type { ProductVariant } from '@/lib/types';
@@ -19,7 +20,7 @@ const TRYON_LABEL: Record<string, string> = {
 
 export default function ProductScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const { width } = useWindowDimensions();
+  const width = useScreenWidth();
   const product = useProduct(slug);
   const fav = useToggleFavorite();
   const addToCart = useAddToCart();
@@ -126,7 +127,7 @@ export default function ProductScreen() {
 
         <View style={{ paddingHorizontal: GUTTER, gap: space.sm }}>
           <T variant="small" color={colors.mute}>
-            {p.category.name}
+            {p.shop ? `${p.category.name}، ${p.shop.name}` : p.category.name}
           </T>
           <T variant="title" accessibilityRole="header">
             {p.name}

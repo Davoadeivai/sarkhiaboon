@@ -1,8 +1,13 @@
 # Rendered by the nginx image at start-up (envsubst): ${DOMAIN}, ${API_UPSTREAM},
 # ${STATIC_ROOT}, ${MEDIA_ROOT}, ${CERT_DIR}, ${ACME_ROOT}.
 
+# Docker's DNS, re-checked while running: a rebuilt API container gets a new
+# address, and nginx would otherwise keep answering 502 until restarted.
+resolver 127.0.0.11 valid=5s ipv6=off;
+
 upstream sarkhiaboon_api {
-    server ${API_UPSTREAM};
+    zone sarkhiaboon_api 64k;
+    server ${API_UPSTREAM} resolve;
     keepalive 16;
 }
 

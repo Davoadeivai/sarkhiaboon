@@ -2,13 +2,14 @@ import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { Mirror } from '@/components/Arch';
 import { BannerCarousel } from '@/components/home';
 import { Icon } from '@/components/Icon';
 import { BottomBar, ScreenHeader } from '@/components/Screen';
 import { Button, ErrorState, Loading, Notice, Price, T } from '@/components/ui';
+import { useScreenWidth } from '@/lib/layout';
 import { faDigits, faOrdinal } from '@/lib/format';
 import { DEMO } from '@/lib/demo/runtime';
 import { useBanners, useJob, useSaveJob } from '@/lib/queries';
@@ -27,7 +28,7 @@ function statusText(job: TryOnJob): { title: string; body: string } {
 
 export default function TryOnJobScreen() {
   const { id, preview } = useLocalSearchParams<{ id: string; preview?: string }>();
-  const { width } = useWindowDimensions();
+  const width = useScreenWidth();
   const job = useJob(id);
   const save = useSaveJob();
   const ads = useBanners('tryon_wait').data ?? [];

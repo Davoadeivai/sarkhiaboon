@@ -9,6 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { I18nManager, Platform, View } from 'react-native';
 
+import { DesktopFrame } from '@/components/DesktopFrame';
 import { Intro } from '@/components/Intro';
 import { OfflineBar } from '@/components/OfflineBar';
 import { ErrorState } from '@/components/ui';
@@ -30,6 +31,18 @@ if (Platform.OS !== 'web' && !I18nManager.isRTL) {
 if (Platform.OS === 'web' && typeof document !== 'undefined') {
   document.documentElement.dir = 'rtl';
   document.documentElement.lang = 'fa';
+  // Keep the brand colours: opt out of Chrome's forced dark theme and the Dark Reader extension.
+  document.documentElement.style.colorScheme = 'only light';
+  for (const [name, content] of [['color-scheme', 'only light'], ['darkreader-lock', ''], ['theme-color', colors.anar]]) {
+    const meta = document.createElement('meta');
+    meta.name = name;
+    meta.content = content;
+    document.head.appendChild(meta);
+  }
+  // Phone-like scrolling: a visible scrollbar would take width from the layout. Images must not start a browser drag.
+  const css = document.createElement('style');
+  css.textContent = '*{scrollbar-width:none}*::-webkit-scrollbar{display:none}img{-webkit-user-drag:none}';
+  document.head.appendChild(css);
 }
 
 const queryClient = new QueryClient({
@@ -71,7 +84,7 @@ export default function RootLayout() {
 
   // One intro instance for the whole launch, so it never restarts while the app boots behind it.
   return (
-    <View style={{ flex: 1, backgroundColor: colors.porcelain }}>
+    <DesktopFrame>
       {booted && bootError && !access ? (
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <ErrorState message={bootError} onRetry={startGuest} />
@@ -93,6 +106,6 @@ export default function RootLayout() {
         </PersistQueryClientProvider>
       ) : null}
       <Intro ready={booted} />
-    </View>
+    </DesktopFrame>
   );
 }

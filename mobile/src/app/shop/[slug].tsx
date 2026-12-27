@@ -1,13 +1,14 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { ArchImage } from '@/components/Arch';
 import { ProductGrid } from '@/components/home';
 import { ProductCard } from '@/components/ProductCard';
 import { ScreenHeader } from '@/components/Screen';
 import { Button, DiscountTag, ErrorState, Loading, Price, SectionHeader, T } from '@/components/ui';
+import { useScreenWidth } from '@/lib/layout';
 import { faDigits } from '@/lib/format';
 import { useProduct, useProducts, useShop } from '@/lib/queries';
 import { colors, GUTTER, radius, space } from '@/theme/tokens';
@@ -18,7 +19,7 @@ import { colors, GUTTER, radius, space } from '@/theme/tokens';
  */
 export default function ShopScreen() {
   const { slug, product: productSlug } = useLocalSearchParams<{ slug: string; product?: string }>();
-  const { width } = useWindowDimensions();
+  const width = useScreenWidth();
   const shop = useShop(slug);
   const selected = useProduct(productSlug ?? '');
   const items = useProducts({ shop: slug, ordering: '-created_at' });

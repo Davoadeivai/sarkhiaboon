@@ -14,8 +14,8 @@ run_backup() {
     pg_dump -Fc -f "$DIR/db-$stamp.dump.part"
     mv "$DIR/db-$stamp.dump.part" "$DIR/db-$stamp.dump"
     echo "backup: database -> db-$stamp.dump"
-    if [ "$(date +%u)" = "5" ] && [ -d /media/catalog ]; then
-        tar -czf "$DIR/media-$stamp.tar.gz.part" -C /media catalog
+    if [ "$(date +%u)" = "5" ] && [ -d /data/media/catalog ]; then
+        tar -czf "$DIR/media-$stamp.tar.gz.part" -C /data/media catalog
         mv "$DIR/media-$stamp.tar.gz.part" "$DIR/media-$stamp.tar.gz"
         echo "backup: catalog images -> media-$stamp.tar.gz"
     fi

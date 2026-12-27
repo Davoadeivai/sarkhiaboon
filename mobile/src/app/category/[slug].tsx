@@ -1,10 +1,11 @@
 import { useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, FlatList, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 
 import { BannerCarousel, CategoryTiles } from '@/components/home';
 import { ProductCard } from '@/components/ProductCard';
 import { ScreenHeader } from '@/components/Screen';
 import { EmptyState, ErrorState, Loading, T } from '@/components/ui';
+import { useScreenWidth } from '@/lib/layout';
 import { faDigits } from '@/lib/format';
 import { useCategoryPage, useProducts } from '@/lib/queries';
 import { colors, GUTTER, space } from '@/theme/tokens';
@@ -16,7 +17,7 @@ import { colors, GUTTER, space } from '@/theme/tokens';
  */
 export default function CategoryScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const { width } = useWindowDimensions();
+  const width = useScreenWidth();
   const page = useCategoryPage(slug);
   const isLeaf = page.data ? page.data.children.length === 0 : false;
   const products = useProducts({ category: slug, ordering: '-created_at' });
@@ -43,7 +44,7 @@ export default function CategoryScreen() {
           <T variant="heading" style={{ paddingHorizontal: GUTTER }}>
             {`انواع ${c.name}`}
           </T>
-          <CategoryTiles categories={c.children} width={width} columns={2} />
+          <CategoryTiles categories={c.children} width={width} />
         </View>
       ) : (
         products.isSuccess && (

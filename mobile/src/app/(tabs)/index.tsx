@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
-import { RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Arch } from '@/components/Arch';
 import { BannerCarousel, CategoryTiles, ProductGrid } from '@/components/home';
-import { ErrorState, IconButton, Loading, SectionHeader, T } from '@/components/ui';
+import { Vitrine } from '@/components/Vitrine';
+import { ErrorState, IconButton, Loading, SAMPLE_TAG, SectionHeader, T } from '@/components/ui';
+import { useScreenWidth } from '@/lib/layout';
 import { DEMO } from '@/lib/demo/runtime';
 import { useHome, useQuota } from '@/lib/queries';
 import { colors, GUTTER, space } from '@/theme/tokens';
@@ -12,13 +14,14 @@ import { colors, GUTTER, space } from '@/theme/tokens';
 /**
  * Home, in the order the client asked for:
  * 1. three top slides, 2. clothing categories with photos, 3. ad slides,
- * then the newest items.
+ * then the try-on shop window and the newest items.
  */
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const width = useScreenWidth();
   const home = useHome();
   const quota = useQuota();
+  const sample = DEMO || !!home.data?.new_products.some((p) => p.name.startsWith(SAMPLE_TAG));
 
   return (
     <ScrollView
@@ -35,7 +38,7 @@ export default function HomeScreen() {
         />
       }
     >
-      {DEMO && (
+      {sample && (
         <View style={{ marginHorizontal: GUTTER, backgroundColor: colors.ink, borderRadius: 999, paddingVertical: 6, paddingHorizontal: space.lg }}>
           <T variant="tiny" color="#FFFFFF" center>
             نسخه‌ی نمایشی: محصولات نمونه‌اند و پرداخت واقعی انجام نمی‌شود
@@ -62,18 +65,20 @@ export default function HomeScreen() {
         <ErrorState message={home.error.message} onRetry={() => home.refetch()} />
       ) : home.data ? (
         <>
-          <BannerCarousel banners={home.data.banners_top.slice(0, 3)} width={width} />
+          <BannerCarousel banners={home.data.banners_top.slice(0, 3)} width={width} ratio={1.12} />
 
           {home.data.categories.length > 0 && (
             <View>
               <SectionHeader title="دسته‌بندی پوشاک" />
-              <CategoryTiles categories={home.data.categories} width={width} columns={3} />
+              <CategoryTiles categories={home.data.categories} width={width} mosaic />
             </View>
           )}
 
           {home.data.banners_middle.length > 0 && (
             <BannerCarousel banners={home.data.banners_middle.slice(0, 3)} width={width} interval={5500} />
           )}
+
+          {home.data.tryon_products.length > 0 && <Vitrine products={home.data.tryon_products} width={width} />}
 
           {home.data.new_products.length > 0 && (
             <View>

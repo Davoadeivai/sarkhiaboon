@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
-import { FlatList, useWindowDimensions, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
 import { ProductCard } from '@/components/ProductCard';
 import { ScreenHeader } from '@/components/Screen';
 import { EmptyState, ErrorState, Loading } from '@/components/ui';
+import { useScreenWidth } from '@/lib/layout';
 import { useFavorites } from '@/lib/queries';
 import { colors, GUTTER, space } from '@/theme/tokens';
 
 export default function FavoritesScreen() {
-  const { width } = useWindowDimensions();
+  const width = useScreenWidth();
   const favs = useFavorites();
   const cardW = Math.floor((width - GUTTER * 2 - space.md) / 2);
   const items = favs.data?.results.map((f) => f.product) ?? [];

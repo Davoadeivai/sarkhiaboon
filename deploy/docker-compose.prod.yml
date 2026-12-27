@@ -59,7 +59,7 @@ services:
       - media:/app/media
       - static:/app/staticfiles
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/')"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -80,6 +80,9 @@ services:
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN}
+      # Web build of the app; set APP_DOMAIN only after its certificate exists (docs/DEPLOY.md)
+      APP_DOMAIN: ${APP_DOMAIN:-app.invalid}
+      APP_CERT_DIR: /etc/letsencrypt/live/${APP_DOMAIN:-${DOMAIN}}
       API_UPSTREAM: api:8000
       STATIC_ROOT: /srv/static
       MEDIA_ROOT: /srv/media
@@ -90,6 +93,7 @@ services:
       - "443:443"
     volumes:
       - ./nginx/templates:/etc/nginx/templates:ro
+      - ./web:/srv/app:ro
       - static:/srv/static:ro
       - media:/srv/media:ro
       - certs:/etc/letsencrypt
@@ -118,7 +122,9 @@ services:
       BACKUP_HOUR: ${BACKUP_HOUR:-3}
     volumes:
       - ./backup.sh:/backup.sh:ro
-      - media:/media:ro
+      # Not /media: Alpine ships folders there, and Docker would copy them (as root)
+      # into the new volume, leaving the API unable to write.
+      - media:/data/media:ro
       - ${BACKUP_DIR:-./backups}:/backups
     depends_on:
       db:

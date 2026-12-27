@@ -1,13 +1,14 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { Arch } from '@/components/Arch';
 import { BannerCarousel } from '@/components/home';
 import { Icon, type IconName } from '@/components/Icon';
 import { BottomBar, ScreenHeader } from '@/components/Screen';
 import { Button, Card, Loading, Notice, T } from '@/components/ui';
+import { useScreenWidth } from '@/lib/layout';
 import { isGuest, useAuth } from '@/lib/auth';
 import { demoPerson } from '@/lib/demo/runtime';
 import { faDigits } from '@/lib/format';
@@ -33,7 +34,7 @@ export default function TryOnStart() {
   const createJob = useCreateJob();
   const user = useAuth((s) => s.user);
   const ads = useBanners('tryon_wait').data ?? [];
-  const { width } = useWindowDimensions();
+  const width = useScreenWidth();
 
   const [selected, setSelected] = useState<Selected | null>(null);
   const [error, setError] = useState<string | null>(null);

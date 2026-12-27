@@ -94,7 +94,7 @@ fi
 
 say "8/8 داده‌ی نمونه و بررسی سلامت"
 for i in $(seq 1 30); do
-  ./deploy/prod.sh exec -T api python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health/')" 2>/dev/null && break
+  ./deploy/prod.sh exec -T api python -c "import urllib.request;urllib.request.urlopen('http://localhost:8000/health/')" 2>/dev/null && break
   sleep 5
 done
 ./deploy/prod.sh exec -T api python manage.py seed_demo || true
