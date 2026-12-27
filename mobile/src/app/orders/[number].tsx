@@ -8,6 +8,7 @@ import { Button, Card, Divider, ErrorState, Loading, Notice, T } from '@/compone
 import { faDate, faDigits, faPhone, toman } from '@/lib/format';
 import { payOrder } from '@/lib/payment';
 import { useCancelOrder, useOrder } from '@/lib/queries';
+import { narrowScreen } from '@/lib/layout';
 import { colors, space } from '@/theme/tokens';
 
 const STEPS = [
@@ -38,7 +39,7 @@ export default function OrderScreen() {
   const pending = o.status === 'pending_payment';
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.porcelain }}>
+    <View style={narrowScreen}>
       <ScreenHeader title={`سفارش ${o.number}`} />
       <Page>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -78,6 +79,9 @@ export default function OrderScreen() {
             {!!o.tracking_code && <Notice text={`کد رهگیری مرسوله: ${o.tracking_code}`} />}
           </Card>
         )}
+
+        {o.needs_refund && <Notice tone="warn" text="این سفارش لغو شده و مبلغ آن به حسابت برگردانده می‌شود." />}
+        {!!o.refund_ref && <Notice text={`مبلغ این سفارش برگردانده شد. کد پیگیری: ${o.refund_ref}`} />}
 
         {pending && (
           <Notice

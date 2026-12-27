@@ -4,7 +4,7 @@ from apps.accounts.serializers import PhoneField
 from apps.catalog.models import ProductVariant
 from apps.core.fields import MediaURLField
 
-from .models import Address, CartItem, Order, OrderItem
+from .models import Address, CartItem, Order, OrderItem, Payment
 
 
 class CartVariantSerializer(serializers.ModelSerializer):
@@ -69,6 +69,10 @@ class CheckoutSerializer(serializers.Serializer):
     note = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
 
 
+class PaySerializer(serializers.Serializer):
+    client = serializers.ChoiceField(choices=Payment.Client.choices, default=Payment.Client.APP)
+
+
 class OrderItemSerializer(serializers.ModelSerializer):
     line_total = serializers.IntegerField(read_only=True)
 
@@ -80,11 +84,12 @@ class OrderItemSerializer(serializers.ModelSerializer):
 class OrderSerializer(serializers.ModelSerializer):
     status_label = serializers.CharField(source="get_status_display", read_only=True)
     items = OrderItemSerializer(many=True, read_only=True)
+    needs_refund = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Order
         fields = (
             "number", "status", "status_label", "items", "subtotal", "shipping_cost", "total",
             "recipient_name", "recipient_phone", "province", "city", "address", "postal_code", "note",
-            "reserved_until", "paid_at", "tracking_code", "created_at",
+            "reserved_until", "paid_at", "tracking_code", "needs_refund", "refund_ref", "created_at",
         )

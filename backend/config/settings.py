@@ -314,6 +314,8 @@ ORDER_FREE_SHIPPING_OVER = env_int("ORDER_FREE_SHIPPING_OVER", 0)
 ORDER_MAX_QUANTITY_PER_ITEM = env_int("ORDER_MAX_QUANTITY_PER_ITEM", 10)
 # After payment the browser is sent back to the app through this deep link
 PAYMENT_RESULT_URL = env("PAYMENT_RESULT_URL", "sarkhiaboon://payment/result")
+# Same, for payments started in the web build of the app
+PAYMENT_RESULT_URL_WEB = env("PAYMENT_RESULT_URL_WEB", "")
 
 # ---------------------------------------------------------------------------
 # Logging

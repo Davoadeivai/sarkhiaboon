@@ -1,7 +1,7 @@
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 
-from apps.accounts.signals import guest_merged
+from apps.accounts.signals import account_deleted, guest_merged
 
 from .models import PersonPhoto, TryOnJob
 
@@ -25,3 +25,10 @@ def delete_result_file(sender, instance, **kwargs):
 def move_guest_tryons(sender, guest, user, **kwargs):
     PersonPhoto.objects.filter(user=guest).update(user=user)
     TryOnJob.objects.filter(user=guest).update(user=user)
+
+
+@receiver(account_deleted)
+def delete_customer_tryons(sender, user, **kwargs):
+    """The post_delete receivers above remove the image files too."""
+    TryOnJob.objects.filter(user=user).delete()
+    PersonPhoto.objects.filter(user=user).delete()

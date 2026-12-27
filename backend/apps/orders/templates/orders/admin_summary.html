@@ -1,0 +1,15 @@
+<style>
+  .sk-summary { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; padding: 0; list-style: none; }
+  .sk-summary li { flex: 1 1 150px; list-style: none; padding: 14px 16px; border: 1px solid var(--hairline-color); border-radius: 8px; background: var(--darkened-bg); }
+  .sk-summary strong { display: block; margin-top: 4px; font-size: 1.25rem; color: var(--body-fg); }
+  .sk-summary small { color: var(--body-quiet-color); }
+</style>
+{% url "admin:orders_order_changelist" as orders %}
+<ul class="sk-summary">
+  <li>فروش امروز<strong>{{ today.total }} تومان</strong><small>{{ today.count }} سفارش</small></li>
+  <li>فروش ۳۰ روز<strong>{{ month.total }} تومان</strong><small>{{ month.count }} سفارش</small></li>
+  <li><a href="{{ orders }}?status__exact=paid">منتظر آماده‌سازی</a><strong>{{ to_prepare }}</strong></li>
+  <li><a href="{{ orders }}?status__exact=processing">منتظر ارسال</a><strong>{{ to_ship }}</strong></li>
+  <li><a href="{{ orders }}?refund=needed">منتظر استرداد وجه</a><strong>{{ to_refund }}</strong></li>
+  <li>رو به اتمام<strong>{{ low_stock }}</strong><small>سایز و رنگ با موجودی {{ low_stock_limit }} یا کمتر</small></li>
+</ul>

@@ -36,7 +36,7 @@ export default function PaymentResult() {
           ? `شماره‌ی سفارش ${order ?? ''}. وضعیت ارسال را از بخش سفارش‌ها دنبال کن.`
           : 'اگر مبلغی از حسابت کم شده، حداکثر تا ۷۲ ساعت به حسابت برمی‌گردد. کالاها هنوز تا پایان مهلت برایت رزرو هستند.'}
       </T>
-      <View style={{ alignSelf: 'stretch', gap: space.md, marginTop: space.lg }}>
+      <View style={{ alignSelf: 'center', width: '100%', maxWidth: 420, gap: space.md, marginTop: space.lg }}>
         {order && (
           <Button label={ok ? 'پیگیری سفارش' : 'دوباره پرداخت کن'} size="lg" onPress={() => router.replace({ pathname: '/orders/[number]', params: { number: order } })} />
         )}

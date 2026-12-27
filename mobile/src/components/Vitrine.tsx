@@ -6,7 +6,7 @@ import { AccessibilityInfo, Animated, PanResponder, Pressable, StyleSheet, View 
 
 import { faDigits } from '@/lib/format';
 import type { ProductListItem } from '@/lib/types';
-import { colors, GUTTER, space } from '@/theme/tokens';
+import { colors, GUTTER, radius, space } from '@/theme/tokens';
 import { Arch } from './Arch';
 import { Button, Price, T } from './ui';
 
@@ -29,7 +29,7 @@ function dress(products: ProductListItem[], max = 7) {
  * tried on stand in lit arches; swipe (or tap a side arch) to bring the next
  * one to the middle, then go straight to the fitting room.
  */
-export function Vitrine({ products, width }: { products: ProductListItem[]; width: number }) {
+export function Vitrine({ products, width, rounded }: { products: ProductListItem[]; width: number; rounded?: boolean }) {
   const items = useMemo(() => dress(products), [products]);
   // Open in the middle of the row, with a neighbour lit on each side.
   const [start] = useState(() => Math.floor((items.length - 1) / 2));
@@ -45,7 +45,7 @@ export function Vitrine({ products, width }: { products: ProductListItem[]; widt
       .catch(() => {});
   }, []);
 
-  const archW = Math.round(width * 0.58);
+  const archW = Math.min(300, Math.round(width * 0.58));
   const archH = Math.round(archW * 1.42);
   const step = Math.round(archW * 0.94);
   const last = items.length - 1;
@@ -71,7 +71,7 @@ export function Vitrine({ products, width }: { products: ProductListItem[]; widt
   if (!current) return null;
 
   return (
-    <View style={{ backgroundColor: colors.ink, paddingVertical: space.xxl, overflow: 'hidden' }}>
+    <View style={{ width, alignSelf: 'center', borderRadius: rounded ? radius.lg : 0, backgroundColor: colors.ink, paddingVertical: space.xxl, overflow: 'hidden' }}>
       <LinearGradient colors={['#4A3F63', colors.ink]} style={[StyleSheet.absoluteFill, { bottom: '35%' }]} />
 
       <View style={{ paddingHorizontal: GUTTER, marginBottom: space.xl }}>

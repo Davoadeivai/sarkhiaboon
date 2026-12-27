@@ -9,7 +9,7 @@ import { BannerCarousel } from '@/components/home';
 import { Icon } from '@/components/Icon';
 import { BottomBar, ScreenHeader } from '@/components/Screen';
 import { Button, ErrorState, Loading, Notice, Price, T } from '@/components/ui';
-import { useScreenWidth } from '@/lib/layout';
+import { NARROW_WIDTH, narrowScreen, useScreenWidth } from '@/lib/layout';
 import { faDigits, faOrdinal } from '@/lib/format';
 import { DEMO } from '@/lib/demo/runtime';
 import { useBanners, useJob, useSaveJob } from '@/lib/queries';
@@ -28,7 +28,7 @@ function statusText(job: TryOnJob): { title: string; body: string } {
 
 export default function TryOnJobScreen() {
   const { id, preview } = useLocalSearchParams<{ id: string; preview?: string }>();
-  const width = useScreenWidth();
+  const width = Math.min(useScreenWidth(), NARROW_WIDTH);
   const job = useJob(id);
   const save = useSaveJob();
   const ads = useBanners('tryon_wait').data ?? [];
@@ -58,7 +58,7 @@ export default function TryOnJobScreen() {
   const failed = j.status === 'failed';
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.porcelain }}>
+    <View style={narrowScreen}>
       <ScreenHeader title={done ? 'نتیجه‌ی پرو' : 'پرو مجازی'} onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: space.xxl, gap: space.xl, alignItems: 'center' }}>
         <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: space.lg }}>

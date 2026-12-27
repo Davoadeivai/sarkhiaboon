@@ -12,7 +12,7 @@ import { create } from 'zustand';
 
 export const CATALOG_CACHE_AGE = 3 * 24 * 60 * 60 * 1000; // three days
 
-const CATALOG_KEYS = new Set(['home', 'categories', 'categoryPage', 'shop', 'banners', 'products', 'product']);
+const CATALOG_KEYS = new Set(['home', 'categories', 'categoryPage', 'shop', 'banners', 'products', 'product', 'store']);
 
 export const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'sk.catalogCache', throttleTime: 2000 });
 

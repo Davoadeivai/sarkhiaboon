@@ -7,7 +7,7 @@ looking at it.
 from django.db.models.signals import post_init, post_save
 from django.dispatch import receiver
 
-from apps.accounts.signals import guest_merged
+from apps.accounts.signals import account_deleted, guest_merged
 from apps.orders.models import Order
 from apps.tryon.models import TryOnJob
 
@@ -45,3 +45,8 @@ def order_status_changed(sender, instance, created, **kwargs):
 @receiver(guest_merged, dispatch_uid="push_move_guest_devices")
 def move_guest_devices(sender, guest, user, **kwargs):
     PushDevice.objects.filter(user=guest).update(user=user)
+
+
+@receiver(account_deleted, dispatch_uid="push_delete_devices")
+def delete_customer_devices(sender, user, **kwargs):
+    PushDevice.objects.filter(user=user).delete()

@@ -9,10 +9,10 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { I18nManager, Platform, View } from 'react-native';
 
-import { DesktopFrame } from '@/components/DesktopFrame';
 import { Intro } from '@/components/Intro';
 import { OfflineBar } from '@/components/OfflineBar';
 import { ErrorState } from '@/components/ui';
+import { WebShell } from '@/components/WebShell';
 import { ApiError, startGuestSession } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { demoFonts } from '@/lib/demo/runtime';
@@ -84,7 +84,7 @@ export default function RootLayout() {
 
   // One intro instance for the whole launch, so it never restarts while the app boots behind it.
   return (
-    <DesktopFrame>
+    <View style={{ flex: 1, backgroundColor: colors.porcelain }}>
       {booted && bootError && !access ? (
         <View style={{ flex: 1, justifyContent: 'center' }}>
           <ErrorState message={bootError} onRetry={startGuest} />
@@ -92,20 +92,22 @@ export default function RootLayout() {
       ) : booted ? (
         <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
           <StatusBar style="dark" />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.porcelain },
-            }}
-          >
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="login" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
-          </Stack>
+          <WebShell>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors.porcelain },
+              }}
+            >
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="login" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+            </Stack>
+          </WebShell>
           <OfflineBar />
           <PushBridge />
         </PersistQueryClientProvider>
       ) : null}
       <Intro ready={booted} />
-    </DesktopFrame>
+    </View>
   );
 }

@@ -249,6 +249,13 @@ export const demoApi: DemoApi = async (path, method, body) => {
   const b = (body ?? {}) as Record<string, any>;
   const [area, a, bSeg, c] = segs;
 
+  if (area === 'store') {
+    return ok({
+      support_phone: '', support_hours: '', support_link: '', address: '', enamad_link: '',
+      about: 'این نسخه‌ی نمایشی سرخیابون است.', terms: '', return_policy: '',
+    });
+  }
+
   /* auth */
   if (area === 'auth') {
     if (a === 'guest') return ok({ access: 'demo', refresh: 'demo', is_new_user: true, user }, 201);
@@ -457,6 +464,8 @@ export const demoApi: DemoApi = async (path, method, body) => {
         reserved_until: new Date(Date.now() + 30 * 60_000).toISOString(),
         paid_at: null as string | null,
         tracking_code: '',
+        needs_refund: false,
+        refund_ref: '',
         created_at: now(),
       };
       orders.unshift(order);

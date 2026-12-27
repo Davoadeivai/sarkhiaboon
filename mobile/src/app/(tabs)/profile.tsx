@@ -13,6 +13,7 @@ import { faPhone } from '@/lib/format';
 import { clearCatalogCache } from '@/lib/offline';
 import { unregisterPush } from '@/lib/push';
 import { useUpdateMe } from '@/lib/queries';
+import { narrowScreen } from '@/lib/layout';
 import { colors, GUTTER, radius, space } from '@/theme/tokens';
 
 function MenuRow({ icon, label, onPress, danger }: { icon: IconName; label: string; onPress: () => void; danger?: boolean }) {
@@ -66,7 +67,7 @@ export default function ProfileScreen() {
 
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: colors.porcelain }}
+      style={narrowScreen}
       contentContainerStyle={{ paddingTop: insets.top + space.md, paddingHorizontal: GUTTER, paddingBottom: space.xxxl, gap: space.xl }}
     >
       <T variant="title" accessibilityRole="header">
@@ -115,7 +116,9 @@ export default function ProfileScreen() {
         <MenuRow icon="heart" label="علاقه‌مندی‌ها" onPress={() => router.push('/favorites')} />
         <MenuRow icon="closet" label="کمد من" onPress={() => router.push('/closet')} />
         <MenuRow icon="lock" label="حریم خصوصی عکس‌ها" onPress={() => router.push('/privacy')} />
+        <MenuRow icon="box" label="پشتیبانی و قوانین" onPress={() => router.push('/support')} />
         {!guest && <MenuRow icon="logout" label="خروج از حساب" onPress={logout} danger />}
+        {!guest && <MenuRow icon="trash" label="حذف حساب" onPress={() => router.push('/delete-account')} danger />}
       </View>
     </ScrollView>
   );

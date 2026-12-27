@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/Icon';
 import { T } from '@/components/ui';
 import { faDigits } from '@/lib/format';
+import { useWide } from '@/lib/layout';
 import { useCart } from '@/lib/queries';
 import { colors, space } from '@/theme/tokens';
 
@@ -18,9 +19,11 @@ const TABS: { name: string; title: string; icon: IconName }[] = [
 
 function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const wide = useWide();
   const { data: cart } = useCart();
   const count = cart?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;
 
+  if (wide) return null; // the laptop layout navigates from the top bar
   return (
     <View
       accessibilityRole="tablist"

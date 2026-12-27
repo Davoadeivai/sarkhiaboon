@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Arch } from '@/components/Arch';
 import { Chip, EmptyState, ErrorState, Loading, T } from '@/components/ui';
-import { useScreenWidth } from '@/lib/layout';
+import { useGrid, useScreenWidth } from '@/lib/layout';
 import { faDigits } from '@/lib/format';
 import { useCloset, useQuota } from '@/lib/queries';
 import type { TryOnJob } from '@/lib/types';
@@ -20,7 +20,7 @@ export default function ClosetScreen() {
   const [savedOnly, setSavedOnly] = useState(true);
   const closet = useCloset(savedOnly);
   const quota = useQuota();
-  const cardW = Math.floor((width - GUTTER * 2 - space.md) / 2);
+  const { columns, cardWidth: cardW } = useGrid();
   const cardH = Math.round(cardW * 1.38);
   const items = closet.data?.results ?? [];
 
@@ -53,7 +53,8 @@ export default function ClosetScreen() {
       <FlatList
         data={items}
         keyExtractor={(j) => j.id}
-        numColumns={2}
+        key={columns} // FlatList cannot change its column count in place
+        numColumns={columns}
         columnWrapperStyle={{ gap: space.md, marginBottom: space.lg }}
         contentContainerStyle={{ paddingTop: insets.top + space.md, paddingHorizontal: GUTTER, paddingBottom: space.xxxl }}
         refreshing={closet.isRefetching}

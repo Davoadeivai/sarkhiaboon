@@ -1,0 +1,7 @@
+{% extends "admin/index.html" %}
+{% load store_summary %}
+
+{% block content %}
+{% if perms.orders.view_order %}{% store_summary %}{% endif %}
+{{ block.super }}
+{% endblock %}

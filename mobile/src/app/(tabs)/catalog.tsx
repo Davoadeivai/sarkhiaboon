@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { ProductCard } from '@/components/ProductCard';
 import { Chip, EmptyState, ErrorState, Loading, T } from '@/components/ui';
-import { useScreenWidth } from '@/lib/layout';
+import { useGrid, useScreenWidth } from '@/lib/layout';
 import { faDigits } from '@/lib/format';
 import { type ProductFilters, useCategories, useProducts } from '@/lib/queries';
 import { colors, fonts, GUTTER, radius, space } from '@/theme/tokens';
@@ -30,7 +30,7 @@ export default function CatalogScreen() {
   const params = useLocalSearchParams<{ category?: string; discounted?: string; tryon?: string; focus?: string }>();
   const insets = useSafeAreaInsets();
   const width = useScreenWidth();
-  const cardW = Math.floor((width - GUTTER * 2 - space.md) / 2);
+  const { columns, cardWidth: cardW } = useGrid();
   const searchRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const [search, setSearch] = useState('');
@@ -128,7 +128,8 @@ export default function CatalogScreen() {
       <FlatList
         data={items}
         keyExtractor={(p) => String(p.id)}
-        numColumns={2}
+        key={columns} // FlatList cannot change its column count in place
+        numColumns={columns}
         ListHeaderComponent={header}
         contentContainerStyle={{ paddingTop: insets.top + space.md, paddingHorizontal: GUTTER, paddingBottom: space.xxxl }}
         columnWrapperStyle={{ gap: space.md, marginBottom: space.xl }}

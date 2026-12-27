@@ -38,6 +38,10 @@ class PaymentVerification:
 class BaseGateway:
     name = "base"
 
+    def authority_from(self, callback_params) -> str:
+        """Which payment the bank's callback is about. Override when the bank uses another field name."""
+        return callback_params.get("Authority", "")
+
     def start(self, order, amount_toman, callback_url, request=None) -> PaymentStart:
         raise NotImplementedError
 

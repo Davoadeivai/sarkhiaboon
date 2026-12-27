@@ -209,5 +209,20 @@ export interface Order {
   reserved_until: string | null;
   paid_at: string | null;
   tracking_code: string;
+  /** Cancelled after payment; the money has not been returned yet. */
+  needs_refund: boolean;
+  refund_ref: string;
   created_at: string;
+}
+
+/** Support contacts and policies from the admin panel; an empty string means "not configured". */
+export interface StoreInfo {
+  support_phone: string;
+  support_hours: string;
+  support_link: string;
+  address: string;
+  enamad_link: string;
+  about: string;
+  terms: string;
+  return_policy: string;
 }

@@ -72,7 +72,7 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.anar }}>
       <StatusBar style="light" />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + space.md, paddingHorizontal: GUTTER, paddingBottom: space.xxl, gap: space.xl }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + space.md, paddingHorizontal: GUTTER, paddingBottom: space.xxl, gap: space.xl, width: '100%', maxWidth: 520, alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
           <IconButton name="close" label="بستن" onPress={() => router.back()} />
         </View>

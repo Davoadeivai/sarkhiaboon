@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 
@@ -7,9 +8,10 @@ import { Button, Card, Divider, Field, Loading, Notice, T } from '@/components/u
 import type { ApiError } from '@/lib/api';
 import { toman } from '@/lib/format';
 import { payOrder } from '@/lib/payment';
-import { useAddresses, useCart, useCheckout, useCreateAddress } from '@/lib/queries';
+import { useAddresses, useCart, useCheckout, useCreateAddress, useStoreInfo } from '@/lib/queries';
 import { registerForPush } from '@/lib/push';
 import type { Address } from '@/lib/types';
+import { narrowScreen } from '@/lib/layout';
 import { colors, radius, space } from '@/theme/tokens';
 
 type Draft = Omit<Address, 'id'>;
@@ -49,6 +51,7 @@ export default function CheckoutScreen() {
   const cart = useCart();
   const addresses = useAddresses();
   const checkout = useCheckout();
+  const store = useStoreInfo();
   const [selected, setSelected] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   const [note, setNote] = useState('');
@@ -82,7 +85,7 @@ export default function CheckoutScreen() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.porcelain }}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={narrowScreen}>
       <ScreenHeader title="تکمیل خرید" />
       <Page>
         {list.length > 0 && (
@@ -156,6 +159,13 @@ export default function CheckoutScreen() {
         <T variant="small" color={colors.mute}>
           کالاها تا ۳۰ دقیقه برایت رزرو می‌شوند تا پرداخت را کامل کنی.
         </T>
+        {!!store.data?.terms && (
+          <Pressable accessibilityRole="link" onPress={() => router.push('/support')} style={{ minHeight: 44, justifyContent: 'center' }}>
+            <T variant="small" color={colors.firouzeh}>
+              پرداخت یعنی قوانین خرید و بازگشت کالا را پذیرفته‌ای. خواندن قوانین
+            </T>
+          </Pressable>
+        )}
         {error && <Notice tone="error" text={error} />}
       </Page>
       <BottomBar>

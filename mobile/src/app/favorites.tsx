@@ -4,14 +4,14 @@ import { FlatList, View } from 'react-native';
 import { ProductCard } from '@/components/ProductCard';
 import { ScreenHeader } from '@/components/Screen';
 import { EmptyState, ErrorState, Loading } from '@/components/ui';
-import { useScreenWidth } from '@/lib/layout';
+import { useGrid, useScreenWidth } from '@/lib/layout';
 import { useFavorites } from '@/lib/queries';
 import { colors, GUTTER, space } from '@/theme/tokens';
 
 export default function FavoritesScreen() {
   const width = useScreenWidth();
   const favs = useFavorites();
-  const cardW = Math.floor((width - GUTTER * 2 - space.md) / 2);
+  const { columns, cardWidth: cardW } = useGrid();
   const items = favs.data?.results.map((f) => f.product) ?? [];
 
   return (
@@ -20,7 +20,8 @@ export default function FavoritesScreen() {
       <FlatList
         data={items}
         keyExtractor={(p) => String(p.id)}
-        numColumns={2}
+        key={columns} // FlatList cannot change its column count in place
+        numColumns={columns}
         columnWrapperStyle={{ gap: space.md, marginBottom: space.xl }}
         contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: space.xxl }}
         renderItem={({ item }) => <ProductCard product={item} width={cardW} />}

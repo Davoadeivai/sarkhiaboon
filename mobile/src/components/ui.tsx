@@ -44,7 +44,7 @@ export function T({
 
 /* ---------------- Buttons ---------------- */
 
-type Tone = 'primary' | 'ink' | 'outline' | 'ghost';
+type Tone = 'primary' | 'ink' | 'outline' | 'ghost' | 'danger';
 
 interface ButtonProps {
   label: string;
@@ -63,6 +63,7 @@ const tones: Record<Tone, { bg: string; fg: string; border: string; pressed: str
   ink: { bg: colors.ink, fg: '#FFFFFF', border: colors.ink, pressed: colors.inkSoft },
   outline: { bg: colors.surface, fg: colors.ink, border: colors.line, pressed: colors.porcelain },
   ghost: { bg: 'transparent', fg: colors.firouzeh, border: 'transparent', pressed: colors.firouzehMist },
+  danger: { bg: colors.surface, fg: colors.danger, border: colors.danger, pressed: colors.dangerMist },
 };
 
 export function Button({ label, onPress, tone = 'primary', icon, loading, disabled, size = 'md', style, accessibilityHint }: ButtonProps) {

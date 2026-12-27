@@ -8,6 +8,7 @@ from django.db.models import F
 from django.utils import timezone
 
 from apps.catalog.models import ProductVariant
+from apps.core.models import StoreSettings
 
 from .gateways import GatewayError, get_gateway
 from .models import CartItem, Order, OrderItem, Payment
@@ -53,10 +54,13 @@ def set_cart_quantity(item, quantity):
 
 
 def shipping_for(subtotal):
-    free_over = settings.ORDER_FREE_SHIPPING_OVER
-    if free_over and subtotal >= free_over:
+    """The admin panel wins; the env values apply while a field is left blank there."""
+    if not subtotal:
         return 0
-    return settings.ORDER_SHIPPING_COST if subtotal else 0
+    store = StoreSettings.current()
+    cost = settings.ORDER_SHIPPING_COST if store.shipping_cost is None else store.shipping_cost
+    free_over = settings.ORDER_FREE_SHIPPING_OVER if store.free_shipping_over is None else store.free_shipping_over
+    return 0 if free_over and subtotal >= free_over else cost
 
 
 def cart_summary(user):
@@ -149,10 +153,35 @@ def cancel_order(order, new_status=Order.Status.CANCELLED):
     return order
 
 
+# What staff may do by hand. Payment and expiry are never set manually.
+STAFF_TRANSITIONS = {
+    Order.Status.PENDING_PAYMENT: (Order.Status.CANCELLED,),
+    Order.Status.PAID: (Order.Status.PROCESSING, Order.Status.CANCELLED),
+    Order.Status.PROCESSING: (Order.Status.SHIPPED, Order.Status.CANCELLED),
+    Order.Status.SHIPPED: (Order.Status.DELIVERED,),
+}
+
+
+@transaction.atomic
+def change_status(order, new_status):
+    """Move an order one step forward (or cancel it) on behalf of staff. Cancelling returns the stock."""
+    order = Order.objects.select_for_update().get(pk=order.pk)
+    if new_status not in STAFF_TRANSITIONS.get(order.status, ()):
+        raise OrderError(
+            f"تغییر وضعیت از «{order.get_status_display()}» به «{Order.Status(new_status).label}» مجاز نیست.",
+            code="invalid_transition",
+        )
+    order.status = new_status
+    order.save(update_fields=["status", "updated_at"])
+    if new_status == Order.Status.CANCELLED:
+        _release_stock(order)
+    return order
+
+
 # ---------------------------------------------------------------------------
 # Payment
 # ---------------------------------------------------------------------------
-def start_payment(order, callback_url, request=None):
+def start_payment(order, callback_url, request=None, client=Payment.Client.APP):
     if order.status != Order.Status.PENDING_PAYMENT:
         raise OrderError("این سفارش در انتظار پرداخت نیست.", code="not_payable")
     if order.reserved_until and order.reserved_until <= timezone.now():
@@ -164,7 +193,8 @@ def start_payment(order, callback_url, request=None):
     except GatewayError:
         logger.exception("Payment start failed for order %s", order.number)
         raise OrderError("اتصال به درگاه پرداخت برقرار نشد. لطفاً دوباره تلاش کنید.", code="gateway_error", status=503)
-    Payment.objects.create(order=order, gateway=gateway.name, amount=order.total, authority=started.authority, raw_response=started.raw)
+    Payment.objects.create(order=order, gateway=gateway.name, amount=order.total, authority=started.authority,
+                           raw_response=started.raw, client=client)
     return started.payment_url
 
 

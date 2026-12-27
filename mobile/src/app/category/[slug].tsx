@@ -5,7 +5,7 @@ import { BannerCarousel, CategoryTiles } from '@/components/home';
 import { ProductCard } from '@/components/ProductCard';
 import { ScreenHeader } from '@/components/Screen';
 import { EmptyState, ErrorState, Loading, T } from '@/components/ui';
-import { useScreenWidth } from '@/lib/layout';
+import { useGrid, useScreenWidth } from '@/lib/layout';
 import { faDigits } from '@/lib/format';
 import { useCategoryPage, useProducts } from '@/lib/queries';
 import { colors, GUTTER, space } from '@/theme/tokens';
@@ -21,7 +21,7 @@ export default function CategoryScreen() {
   const page = useCategoryPage(slug);
   const isLeaf = page.data ? page.data.children.length === 0 : false;
   const products = useProducts({ category: slug, ordering: '-created_at' });
-  const cardW = Math.floor((width - GUTTER * 2 - space.md) / 2);
+  const { columns, cardWidth: cardW } = useGrid();
 
   if (page.isLoading) return <Loading />;
   if (page.error || !page.data)
@@ -62,7 +62,8 @@ export default function CategoryScreen() {
       <FlatList
         data={items}
         keyExtractor={(p) => String(p.id)}
-        numColumns={2}
+        key={columns} // FlatList cannot change its column count in place
+        numColumns={columns}
         ListHeaderComponent={header}
         contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: space.xxxl }}
         columnWrapperStyle={{ gap: space.md, marginBottom: space.xl }}

@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from .models import OTPCode, User
 from .phone import normalize_phone
-from .signals import guest_merged
+from .signals import account_deleted, guest_merged
 from .sms import SMSDeliveryError, get_sms_backend
 
 logger = logging.getLogger(__name__)
@@ -128,3 +128,29 @@ def login_with_phone(phone, current_user=None):
         guest.save(update_fields=["is_active"])
 
     return existing, False
+
+
+class AccountDeletionError(Exception):
+    """The account cannot be deleted now; carries a user-facing Persian message."""
+
+
+@transaction.atomic
+def delete_account(user):
+    """
+    Delete a customer's personal data at their own request.
+
+    The row itself stays, without name or phone, because paid orders are
+    financial records and must keep pointing to an account. The phone number
+    becomes free, so the same person can register again as a new customer.
+    """
+    user = User.objects.select_for_update().get(pk=user.pk)
+    if user.is_staff:
+        raise AccountDeletionError("حساب کارکنان فقط از پنل مدیریت حذف می‌شود.")
+    account_deleted.send(sender=User, user=user)
+    if user.phone:
+        OTPCode.objects.filter(phone=user.phone).delete()
+    user.phone = None
+    user.first_name = user.last_name = ""
+    user.is_active = False
+    user.set_unusable_password()
+    user.save()

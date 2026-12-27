@@ -8,12 +8,13 @@ from django.utils.html import escape
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import mixins, permissions, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import services
 from .gateways import SandboxGateway, get_gateway
-from .models import Address, CartItem, Order
+from .models import Address, CartItem, Order, Payment
 from .serializers import (
     AddressSerializer,
     CartAddSerializer,
@@ -22,6 +23,7 @@ from .serializers import (
     CartSerializer,
     CheckoutSerializer,
     OrderSerializer,
+    PaySerializer,
 )
 
 
@@ -136,14 +138,16 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
             return Order.objects.none()
         return Order.objects.filter(user=self.request.user).prefetch_related("items")
 
-    @extend_schema(request=None, responses=inline_serializer("PayResponse", {"payment_url": serializers.URLField()}))
+    @extend_schema(request=PaySerializer, responses=inline_serializer("PayResponse", {"payment_url": serializers.URLField()}))
     @action(detail=True, methods=["post"])
     def pay(self, request, number=None):
-        """Get the bank payment page URL. The app opens it in the phone's browser."""
+        """Get the bank payment page URL. `client` decides where the bank page returns to: the phone app or the web app."""
+        payload = PaySerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
         order = self.get_object()
         callback = settings.PAYMENT_CALLBACK_URL or request.build_absolute_uri(reverse("payment-callback"))
         try:
-            url = services.start_payment(order, callback, request=request)
+            url = services.start_payment(order, callback, request=request, client=payload.validated_data["client"])
         except services.OrderError as exc:
             return _error(exc)
         return Response({"payment_url": url})
@@ -158,6 +162,12 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
         return Response(OrderSerializer(order).data)
 
 
+def _result_url(authority):
+    """Back to where the payment was started; without a web address everyone goes to the phone app."""
+    from_web = Payment.objects.filter(authority=authority, client=Payment.Client.WEB).exists()
+    return (from_web and settings.PAYMENT_RESULT_URL_WEB) or settings.PAYMENT_RESULT_URL
+
+
 class AppRedirect(HttpResponseRedirect):
     """Allows redirecting the browser back into the mobile app (custom URL scheme)."""
 
@@ -168,20 +178,29 @@ class PaymentCallbackView(APIView):
     """
     The bank sends the customer's browser here after payment. We verify the
     payment server-to-server, then send the browser back into the app.
+    Some banks redirect with GET, others submit a form with POST.
     """
 
     permission_classes = (permissions.AllowAny,)
     authentication_classes = ()
+    parser_classes = (FormParser, MultiPartParser)
 
     @extend_schema(exclude=True)
     def get(self, request):
-        authority = request.query_params.get("Authority", "")
+        return self._finish(request.query_params)
+
+    @extend_schema(exclude=True)
+    def post(self, request):
+        return self._finish({**request.query_params.dict(), **request.data.dict()})
+
+    def _finish(self, callback_params):
+        authority = get_gateway().authority_from(callback_params)
         try:
-            order, success = services.complete_payment(authority, request.query_params)
+            order, success = services.complete_payment(authority, callback_params)
             params = {"order": order.number, "status": "success" if success else "failed"}
         except services.OrderError:
             params = {"status": "failed"}
-        return AppRedirect(f"{settings.PAYMENT_RESULT_URL}?{urlencode(params)}")
+        return AppRedirect(f"{_result_url(authority)}?{urlencode(params)}")
 
 
 class SandboxPaymentPage(APIView):

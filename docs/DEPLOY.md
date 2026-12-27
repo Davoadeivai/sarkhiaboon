@@ -98,7 +98,7 @@ curl https://<دامنه>/health/             # {"status": "ok", "database": tru
    ```bash
    ./deploy/prod.sh run --rm --entrypoint certbot certbot certonly --webroot -w /var/www/certbot -d app.<دامنه>
    ```
-3. **بعد از** گرفتن گواهی، در `.env`: `APP_DOMAIN=app.<دامنه>`، `CORS_ALLOWED_ORIGINS=https://app.<دامنه>` و `PAYMENT_RESULT_URL=https://app.<دامنه>/payment/result`.
+3. **بعد از** گرفتن گواهی، در `.env`: `APP_DOMAIN=app.<دامنه>`، `CORS_ALLOWED_ORIGINS=https://app.<دامنه>` و `PAYMENT_RESULT_URL_WEB=https://app.<دامنه>/payment/result`.
 4. ساخت روی لپ‌تاپ و انتقال خروجی به `deploy/web/` سرور:
    ```bash
    cd mobile && EXPO_PUBLIC_API_URL=https://app.<دامنه> npx expo export --platform web --output-dir dist-web
@@ -106,7 +106,7 @@ curl https://<دامنه>/health/             # {"status": "ok", "database": tru
 5. `./deploy/prod.sh up -d`
 
 نسخه‌ی وب API را از دامنه‌ی خودش صدا می‌زند (`/api/` در `app.conf.template`). اپ اندروید/iOS همان `https://api.<دامنه>` را می‌گیرد.
-**هنگام انتشار اپ گوشی:** `PAYMENT_RESULT_URL` یک مقدار برای همه است؛ برای برگشت به اپ گوشی باید `sarkhiaboon://payment/result` شود، و آن‌وقت نسخه‌ی وب به صفحه‌ی نتیجه برنمی‌گردد.
+برگشت از بانک: پرداختی که از وب شروع شده به `PAYMENT_RESULT_URL_WEB` و پرداخت اپ گوشی به `PAYMENT_RESULT_URL` (همان `sarkhiaboon://payment/result`) برمی‌گردد؛ هر دو هم‌زمان کار می‌کنند.
 
 ## ۶. به‌روزرسانی
 

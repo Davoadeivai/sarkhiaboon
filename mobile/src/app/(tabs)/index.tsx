@@ -6,7 +6,7 @@ import { Arch } from '@/components/Arch';
 import { BannerCarousel, CategoryTiles, ProductGrid } from '@/components/home';
 import { Vitrine } from '@/components/Vitrine';
 import { ErrorState, IconButton, Loading, SAMPLE_TAG, SectionHeader, T } from '@/components/ui';
-import { useScreenWidth } from '@/lib/layout';
+import { useScreenWidth, useWide } from '@/lib/layout';
 import { DEMO } from '@/lib/demo/runtime';
 import { useHome, useQuota } from '@/lib/queries';
 import { colors, GUTTER, space } from '@/theme/tokens';
@@ -19,6 +19,7 @@ import { colors, GUTTER, space } from '@/theme/tokens';
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const width = useScreenWidth();
+  const wide = useWide();
   const home = useHome();
   const quota = useQuota();
   const sample = DEMO || !!home.data?.new_products.some((p) => p.name.startsWith(SAMPLE_TAG));
@@ -46,7 +47,8 @@ export default function HomeScreen() {
         </View>
       )}
 
-      <View style={{ paddingHorizontal: GUTTER, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      {/* On a laptop the top bar already carries the name and these buttons. */}
+      <View style={{ paddingHorizontal: GUTTER, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', display: wide ? 'none' : 'flex' }}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm }}>
           <Arch width={18} height={34} bottomRadius={0} background={colors.anar} style={{ marginBottom: 14 }} />
           <T variant="hero" accessibilityRole="header">
@@ -78,12 +80,12 @@ export default function HomeScreen() {
             <BannerCarousel banners={home.data.banners_middle.slice(0, 3)} width={width} interval={5500} />
           )}
 
-          {home.data.tryon_products.length > 0 && <Vitrine products={home.data.tryon_products} width={width} />}
+          {home.data.tryon_products.length > 0 && <Vitrine products={home.data.tryon_products} width={wide ? width - GUTTER * 2 : width} rounded={wide} />}
 
           {home.data.new_products.length > 0 && (
             <View>
               <SectionHeader title="تازه رسیده" action="همه" onAction={() => router.push('/catalog')} />
-              <ProductGrid products={home.data.new_products} width={width} />
+              <ProductGrid products={home.data.new_products} />
             </View>
           )}
         </>

@@ -6,7 +6,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { ArchImage } from '@/components/Arch';
 import { BottomBar, ScreenHeader } from '@/components/Screen';
 import { Button, Chip, DiscountTag, ErrorState, IconButton, Loading, Notice, Price, T } from '@/components/ui';
-import { useScreenWidth } from '@/lib/layout';
+import { useScreenWidth, useWide } from '@/lib/layout';
 import { faDigits } from '@/lib/format';
 import { useAddToCart, useProduct, useToggleFavorite } from '@/lib/queries';
 import type { ProductVariant } from '@/lib/types';
@@ -21,6 +21,7 @@ const TRYON_LABEL: Record<string, string> = {
 export default function ProductScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const width = useScreenWidth();
+  const wide = useWide();
   const product = useProduct(slug);
   const fav = useToggleFavorite();
   const addToCart = useAddToCart();
@@ -54,7 +55,7 @@ export default function ProductScreen() {
     );
 
   const gallery = [p.image, ...p.images.map((i) => i.image)].filter(Boolean) as string[];
-  const heroW = width - GUTTER * 2;
+  const heroW = wide ? Math.min(480, Math.round(width * 0.4)) : width - GUTTER * 2;
   const heroH = Math.round(heroW * 1.25);
   const variant = p.variants.find(
     (v) => (!sizes.length || v.size === size) && (!colorsList.length || v.color === color),
@@ -76,6 +77,30 @@ export default function ProductScreen() {
     );
   };
 
+  const actions = (
+    <>
+      {p.supports_tryon && (
+        <Button
+          label="پرو کن"
+          icon="arch"
+          size="lg"
+          style={{ flex: 1 }}
+          onPress={() => router.push({ pathname: '/tryon/[slug]', params: { slug: p.slug } })}
+        />
+      )}
+      <Button
+        label={p.in_stock ? 'افزودن به سبد' : 'ناموجود'}
+        tone={p.supports_tryon ? 'outline' : 'ink'}
+        icon="bag"
+        size="lg"
+        style={{ flex: 1 }}
+        disabled={!p.in_stock}
+        loading={addToCart.isPending}
+        onPress={onAdd}
+      />
+    </>
+  );
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.porcelain }}>
       <ScreenHeader
@@ -90,7 +115,7 @@ export default function ProductScreen() {
           />
         }
       />
-      <ScrollView contentContainerStyle={{ paddingBottom: space.xxl, gap: space.xl }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: space.xxl, gap: space.xl, flexDirection: wide ? 'row' : 'column', justifyContent: 'center' }}>
         <View style={{ paddingHorizontal: GUTTER, gap: space.md }}>
           {p.supports_tryon ? (
             <ArchImage uri={gallery[imageIndex]} width={heroW} height={heroH} label={p.name} />
@@ -125,111 +150,94 @@ export default function ProductScreen() {
           )}
         </View>
 
-        <View style={{ paddingHorizontal: GUTTER, gap: space.sm }}>
-          <T variant="small" color={colors.mute}>
-            {p.shop ? `${p.category.name}، ${p.shop.name}` : p.category.name}
-          </T>
-          <T variant="title" accessibilityRole="header">
-            {p.name}
-          </T>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <Price price={variant?.price ?? p.price} compareAt={p.compare_at_price} size="lg" />
-            <DiscountTag percent={p.discount_percent} />
+        <View style={wide ? { flex: 1, maxWidth: 560, gap: space.xl, paddingTop: space.lg } : { gap: space.xl }}>
+          <View style={{ paddingHorizontal: GUTTER, gap: space.sm }}>
+            <T variant="small" color={colors.mute}>
+              {p.shop ? `${p.category.name}، ${p.shop.name}` : p.category.name}
+            </T>
+            <T variant="title" accessibilityRole="header">
+              {p.name}
+            </T>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+              <Price price={variant?.price ?? p.price} compareAt={p.compare_at_price} size="lg" />
+              <DiscountTag percent={p.discount_percent} />
+            </View>
           </View>
+
+          {p.supports_tryon && (
+            <View style={{ marginHorizontal: GUTTER }}>
+              <Notice text={`قابل پرو روی عکس خودت (${TRYON_LABEL[p.tryon_type] ?? 'لباس'}). قبل از خرید ببین به تو می‌آید یا نه.`} />
+            </View>
+          )}
+
+          {colorsList.length > 0 && (
+            <View style={{ paddingHorizontal: GUTTER, gap: space.sm }}>
+              <T variant="bodyStrong">رنگ</T>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                {colorsList.map((v) => (
+                  <Chip key={v.color} label={v.color} swatch={v.color_hex || undefined} active={color === v.color} onPress={() => setColor(v.color)} />
+                ))}
+              </View>
+            </View>
+          )}
+
+          {sizes.length > 0 && (
+            <View style={{ paddingHorizontal: GUTTER, gap: space.sm }}>
+              <T variant="bodyStrong">سایز</T>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                {sizes.map((s) => {
+                  const ok = sizeAvailable(s);
+                  return (
+                    <Pressable
+                      key={s}
+                      accessibilityRole="button"
+                      accessibilityLabel={`سایز ${s}${ok ? '' : '، ناموجود'}`}
+                      accessibilityState={{ selected: size === s, disabled: !ok }}
+                      disabled={!ok}
+                      onPress={() => setSize(s)}
+                      style={{
+                        minWidth: 52,
+                        height: 46,
+                        paddingHorizontal: space.md,
+                        borderRadius: radius.md,
+                        borderWidth: 1.5,
+                        borderColor: size === s ? colors.ink : colors.line,
+                        backgroundColor: size === s ? colors.ink : colors.surface,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        opacity: ok ? 1 : 0.4,
+                      }}
+                    >
+                      <T variant="bodyStrong" color={size === s ? '#FFFFFF' : colors.ink} style={!ok ? { textDecorationLine: 'line-through' } : undefined}>
+                        {s}
+                      </T>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              {variant && variant.in_stock && variant.stock <= 3 && (
+                <T variant="small" color={colors.danger}>{`فقط ${faDigits(variant.stock)} عدد باقی مانده.`}</T>
+              )}
+            </View>
+          )}
+
+          {!!p.description && (
+            <View style={{ paddingHorizontal: GUTTER, gap: space.sm }}>
+              <T variant="bodyStrong">توضیحات</T>
+              <T color={colors.inkSoft}>{p.description}</T>
+            </View>
+          )}
+
+          {message && (
+            <View style={{ paddingHorizontal: GUTTER }}>
+              <Notice text={message.text} tone={message.tone} />
+            </View>
+          )}
+          {wide && <View style={{ flexDirection: 'row', gap: space.md, paddingHorizontal: GUTTER }}>{actions}</View>}
         </View>
-
-        {p.supports_tryon && (
-          <View style={{ marginHorizontal: GUTTER }}>
-            <Notice text={`قابل پرو روی عکس خودت (${TRYON_LABEL[p.tryon_type] ?? 'لباس'}). قبل از خرید ببین به تو می‌آید یا نه.`} />
-          </View>
-        )}
-
-        {colorsList.length > 0 && (
-          <View style={{ paddingHorizontal: GUTTER, gap: space.sm }}>
-            <T variant="bodyStrong">رنگ</T>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-              {colorsList.map((v) => (
-                <Chip key={v.color} label={v.color} swatch={v.color_hex || undefined} active={color === v.color} onPress={() => setColor(v.color)} />
-              ))}
-            </View>
-          </View>
-        )}
-
-        {sizes.length > 0 && (
-          <View style={{ paddingHorizontal: GUTTER, gap: space.sm }}>
-            <T variant="bodyStrong">سایز</T>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-              {sizes.map((s) => {
-                const ok = sizeAvailable(s);
-                return (
-                  <Pressable
-                    key={s}
-                    accessibilityRole="button"
-                    accessibilityLabel={`سایز ${s}${ok ? '' : '، ناموجود'}`}
-                    accessibilityState={{ selected: size === s, disabled: !ok }}
-                    disabled={!ok}
-                    onPress={() => setSize(s)}
-                    style={{
-                      minWidth: 52,
-                      height: 46,
-                      paddingHorizontal: space.md,
-                      borderRadius: radius.md,
-                      borderWidth: 1.5,
-                      borderColor: size === s ? colors.ink : colors.line,
-                      backgroundColor: size === s ? colors.ink : colors.surface,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      opacity: ok ? 1 : 0.4,
-                    }}
-                  >
-                    <T variant="bodyStrong" color={size === s ? '#FFFFFF' : colors.ink} style={!ok ? { textDecorationLine: 'line-through' } : undefined}>
-                      {s}
-                    </T>
-                  </Pressable>
-                );
-              })}
-            </View>
-            {variant && variant.in_stock && variant.stock <= 3 && (
-              <T variant="small" color={colors.danger}>{`فقط ${faDigits(variant.stock)} عدد باقی مانده.`}</T>
-            )}
-          </View>
-        )}
-
-        {!!p.description && (
-          <View style={{ paddingHorizontal: GUTTER, gap: space.sm }}>
-            <T variant="bodyStrong">توضیحات</T>
-            <T color={colors.inkSoft}>{p.description}</T>
-          </View>
-        )}
-
-        {message && (
-          <View style={{ paddingHorizontal: GUTTER }}>
-            <Notice text={message.text} tone={message.tone} />
-          </View>
-        )}
       </ScrollView>
 
-      <BottomBar>
-        {p.supports_tryon && (
-          <Button
-            label="پرو کن"
-            icon="arch"
-            size="lg"
-            style={{ flex: 1 }}
-            onPress={() => router.push({ pathname: '/tryon/[slug]', params: { slug: p.slug } })}
-          />
-        )}
-        <Button
-          label={p.in_stock ? 'افزودن به سبد' : 'ناموجود'}
-          tone={p.supports_tryon ? 'outline' : 'ink'}
-          icon="bag"
-          size="lg"
-          style={{ flex: 1 }}
-          disabled={!p.in_stock}
-          loading={addToCart.isPending}
-          onPress={onAdd}
-        />
-      </BottomBar>
+      {!wide && <BottomBar>{actions}</BottomBar>}
     </View>
   );
 }

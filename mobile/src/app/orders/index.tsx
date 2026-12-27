@@ -6,6 +6,7 @@ import { ScreenHeader } from '@/components/Screen';
 import { EmptyState, ErrorState, Loading, T } from '@/components/ui';
 import { faDate, faDigits, toman } from '@/lib/format';
 import { useOrders } from '@/lib/queries';
+import { narrowScreen } from '@/lib/layout';
 import { colors, GUTTER, radius, space } from '@/theme/tokens';
 import { StatusPill } from '@/components/StatusPill';
 
@@ -14,7 +15,7 @@ export default function OrdersScreen() {
   const list = orders.data?.results ?? [];
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.porcelain }}>
+    <View style={narrowScreen}>
       <ScreenHeader title="سفارش‌ها" />
       <FlatList
         data={list}

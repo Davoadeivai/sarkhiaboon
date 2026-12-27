@@ -79,10 +79,18 @@ class GuestLoginView(APIView):
 
 
 class MeView(generics.RetrieveUpdateAPIView):
-    """Current user's profile (name fields are editable)."""
+    """Current user's profile (name fields are editable). DELETE removes the account and its personal data."""
 
     serializer_class = UserSerializer
-    http_method_names = ("get", "patch")
+    http_method_names = ("get", "patch", "delete")
 
     def get_object(self):
         return self.request.user
+
+    @extend_schema(responses={204: None})
+    def delete(self, request):
+        try:
+            services.delete_account(request.user)
+        except services.AccountDeletionError as exc:
+            return Response({"detail": str(exc), "code": "account_not_deletable"}, status=status.HTTP_409_CONFLICT)
+        return Response(status=status.HTTP_204_NO_CONTENT)

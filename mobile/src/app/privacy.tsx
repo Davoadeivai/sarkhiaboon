@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
 import { Page, ScreenHeader } from '@/components/Screen';
 import { T } from '@/components/ui';
+import { narrowScreen } from '@/lib/layout';
 import { colors, space } from '@/theme/tokens';
 
 const POINTS: { icon: IconName; title: string; body: string }[] = [
@@ -14,7 +15,7 @@ const POINTS: { icon: IconName; title: string; body: string }[] = [
 
 export default function PrivacyScreen() {
   return (
-    <View style={{ flex: 1, backgroundColor: colors.porcelain }}>
+    <View style={narrowScreen}>
       <ScreenHeader title="حریم خصوصی عکس‌ها" />
       <Page>
         {POINTS.map((p) => (

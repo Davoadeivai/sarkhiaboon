@@ -10,6 +10,7 @@ import { isGuest, useAuth } from '@/lib/auth';
 import { faDigits, toman } from '@/lib/format';
 import { useCart, useRemoveItem, useSetQuantity } from '@/lib/queries';
 import type { CartItem } from '@/lib/types';
+import { narrowScreen } from '@/lib/layout';
 import { colors, GUTTER, radius, space } from '@/theme/tokens';
 
 function Stepper({ item, onError }: { item: CartItem; onError: (m: string) => void }) {
@@ -51,7 +52,7 @@ export default function CartScreen() {
   const empty = !c || c.items.length === 0;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.porcelain }}>
+    <View style={narrowScreen}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + space.md, paddingHorizontal: GUTTER, paddingBottom: space.xxl, gap: space.lg }}>
         <T variant="title" accessibilityRole="header">
           سبد خرید

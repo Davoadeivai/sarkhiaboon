@@ -1,15 +1,18 @@
-import { Image } from 'expo-image';
+import { Image, type ImageLoadEventData } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, FlatList, PanResponder, Pressable, ScrollView, View } from 'react-native';
 
 import { faDigits } from '@/lib/format';
+import { useGrid } from '@/lib/layout';
 import { openLink } from '@/lib/links';
 import type { Banner, ProductListItem, Shortcut } from '@/lib/types';
 import { colors, GUTTER, radius, space } from '@/theme/tokens';
 import { ProductCard } from './ProductCard';
 import { T } from './ui';
+
+const SIDE_BY_SIDE_FROM = 800;
 
 /**
  * Slider of up to a few banners: one slide at a time, advances by itself every
@@ -35,7 +38,10 @@ export function BannerCarousel({
   const [reduceMotion, setReduceMotion] = useState(false);
   const [artRatio, setArtRatio] = useState<number | null>(null);
   const paused = useRef(false);
-  const itemW = width - GUTTER * 2;
+  // With room for all of them, slides stand side by side: posters keep their shape and nothing has to rotate.
+  const sideBySide = width >= SIDE_BY_SIDE_FROM && banners.length > 1;
+  const shown = sideBySide ? Math.min(banners.length, 3) : 1;
+  const itemW = Math.floor((Math.min(width, sideBySide ? width : SIDE_BY_SIDE_FROM) - GUTTER * 2 - space.md * (shown - 1)) / shown);
   const height = fixedHeight ?? Math.round(itemW * (artRatio ?? ratio));
   const count = banners.length;
 
@@ -49,15 +55,20 @@ export function BannerCarousel({
     if (urls) Image.prefetch(urls.split('|')).catch(() => {});
   }, [urls]);
 
+  const measure = (e: ImageLoadEventData) => {
+    const { width: w, height: h } = e.source;
+    if (w > 0) setArtRatio(Math.max(0.4, Math.min(1.3, h / w)));
+  };
+
   const go = useCallback((next: number) => setPage((next + count) % count), [count]);
 
   useEffect(() => {
-    if (count < 2 || reduceMotion) return;
+    if (count < 2 || reduceMotion || sideBySide) return;
     const id = setInterval(() => {
       if (!paused.current) go(page + 1);
     }, interval);
     return () => clearInterval(id);
-  }, [count, go, interval, page, reduceMotion]);
+  }, [count, go, interval, page, reduceMotion, sideBySide]);
 
   // Swipe: in RTL, swiping toward the right shows the next slide.
   const pan = useMemo(
@@ -80,6 +91,23 @@ export function BannerCarousel({
   );
 
   if (!count) return null;
+  if (sideBySide) {
+    return (
+      <View style={{ flexDirection: 'row', gap: space.md, paddingHorizontal: GUTTER }}>
+        {banners.slice(0, shown).map((b, i) => (
+          <Pressable
+            key={b.id}
+            accessibilityRole={b.link.type === 'none' ? 'image' : 'link'}
+            accessibilityLabel={b.title}
+            onPress={() => openLink(b.link)}
+            style={{ width: itemW, height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.line }}
+          >
+            <Image source={{ uri: b.image }} style={{ width: itemW, height }} contentFit="cover" transition={200} onLoad={i === 0 ? measure : undefined} />
+          </Pressable>
+        ))}
+      </View>
+    );
+  }
   const index = Math.min(page, count - 1);
   const item = banners[index];
   return (
@@ -97,10 +125,7 @@ export function BannerCarousel({
             style={{ width: itemW, height }}
             contentFit="cover"
             transition={reduceMotion ? 0 : 600}
-            onLoad={(e) => {
-              const { width: w, height: h } = e.source;
-              if (index === 0 && w > 0) setArtRatio(Math.max(0.4, Math.min(1.3, h / w)));
-            }}
+            onLoad={index === 0 ? measure : undefined}
           />
         </Pressable>
       </View>
@@ -168,6 +193,18 @@ function mosaicRows(n: number): number[] {
 /** Photo tiles for clothing categories (home, `mosaic`) and subcategories (category page). */
 export function CategoryTiles({ categories, width, mosaic }: { categories: TileCategory[]; width: number; mosaic?: boolean }) {
   const inner = width - GUTTER * 2;
+  if (width >= SIDE_BY_SIDE_FROM) {
+    // Laptop: equal tiles in one row (wrapping after six)
+    const perRow = Math.min(6, Math.max(4, categories.length));
+    const w = Math.floor((inner - space.md * (perRow - 1)) / perRow);
+    return (
+      <View style={{ paddingHorizontal: GUTTER, flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
+        {categories.map((c) => (
+          <CategoryTile key={c.id} category={c} width={w} height={Math.round(w * 1.3)} />
+        ))}
+      </View>
+    );
+  }
   const rows = mosaic ? mosaicRows(categories.length) : Array.from({ length: Math.ceil(categories.length / 2) }, () => 2);
   let at = 0;
   return (
@@ -238,12 +275,12 @@ export function ProductRail({ products, cardWidth = 148 }: { products: ProductLi
   );
 }
 
-export function ProductGrid({ products, width }: { products: ProductListItem[]; width: number }) {
-  const cardW = Math.floor((width - GUTTER * 2 - space.md) / 2);
+export function ProductGrid({ products, onPick }: { products: ProductListItem[]; onPick?: (slug: string) => void }) {
+  const { cardWidth } = useGrid();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: GUTTER, columnGap: space.md, rowGap: space.xl }}>
       {products.map((p) => (
-        <ProductCard key={p.id} product={p} width={cardW} />
+        <ProductCard key={p.id} product={p} width={cardWidth} onPress={onPick && (() => onPick(p.slug))} />
       ))}
     </View>
   );

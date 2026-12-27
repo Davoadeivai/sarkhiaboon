@@ -82,6 +82,10 @@ class Order(TimeStampedModel):
     reserved_until = models.DateTimeField("مهلت پرداخت", null=True, blank=True)
     paid_at = models.DateTimeField("زمان پرداخت", null=True, blank=True)
     tracking_code = models.CharField("کد رهگیری مرسوله", max_length=50, blank=True)
+    refund_ref = models.CharField(
+        "کد پیگیری استرداد وجه", max_length=60, blank=True,
+        help_text="برای سفارش پرداخت‌شده‌ای که لغو شده: پس از برگرداندن پول، کد پیگیری را اینجا بنویسید.",
+    )
 
     class Meta:
         verbose_name = "سفارش"
@@ -90,6 +94,11 @@ class Order(TimeStampedModel):
 
     def __str__(self):
         return self.number
+
+    @property
+    def needs_refund(self):
+        """Cancelled after payment and the money has not been returned yet."""
+        return self.status == self.Status.CANCELLED and self.paid_at is not None and not self.refund_ref
 
     @property
     def stock_is_reserved(self):
@@ -121,11 +130,17 @@ class Payment(models.Model):
         SUCCEEDED = "succeeded", "موفق"
         FAILED = "failed", "ناموفق"
 
+    class Client(models.TextChoices):
+        APP = "app", "اپ گوشی"
+        WEB = "web", "نسخه‌ی وب"
+
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="payments")
     gateway = models.CharField("درگاه", max_length=30)
     amount = models.PositiveBigIntegerField("مبلغ (تومان)")
     authority = models.CharField("شناسه‌ی تراکنش درگاه", max_length=100, unique=True)
     status = models.CharField("وضعیت", max_length=12, choices=Status.choices, default=Status.INITIATED)
+    # Where the payment was started, so the bank page returns the customer there
+    client = models.CharField("پرداخت از", max_length=3, choices=Client.choices, default=Client.APP)
     ref_id = models.CharField("کد پیگیری بانکی", max_length=100, blank=True)
     card_pan = models.CharField("کارت (بخشی)", max_length=20, blank=True)
     raw_response = models.JSONField(default=dict, blank=True)

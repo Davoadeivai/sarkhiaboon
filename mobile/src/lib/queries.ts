@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Platform } from 'react-native';
 
 import { api, qs } from './api';
 import { useAuth } from './auth';
@@ -17,6 +18,7 @@ import type {
   ProductListItem,
   Quota,
   Shop,
+  StoreInfo,
   TryOnJob,
   User,
 } from './types';
@@ -50,6 +52,10 @@ export const useCategoryPage = (slug: string) =>
 
 export const useShop = (slug: string) =>
   useQuery({ queryKey: ['shop', slug], queryFn: () => api<Shop>(`/catalog/shops/${encodeURIComponent(slug)}/`) });
+
+/** Support contacts, terms and return policy (edited in the admin panel). */
+export const useStoreInfo = () =>
+  useQuery({ queryKey: ['store'], queryFn: () => api<StoreInfo>('/store/'), staleTime: 10 * 60_000 });
 
 /** Ad slides for one placement (e.g. tryon_wait: shown while the try-on image is being made). */
 export const useBanners = (position: Banner['position']) =>
@@ -203,7 +209,7 @@ export function useCheckout() {
 }
 
 export const startPayment = (number: string) =>
-  api<{ payment_url: string }>(`/orders/${number}/pay/`, { method: 'POST' });
+  api<{ payment_url: string }>(`/orders/${number}/pay/`, { method: 'POST', body: { client: Platform.OS === 'web' ? 'web' : 'app' } });
 
 export const useOrders = () => useQuery({ queryKey: keys.orders, queryFn: () => api<Paginated<Order>>('/orders/') });
 
@@ -229,6 +235,9 @@ export const requestOtp = (phone: string) =>
 /** Sent with the guest token so the server moves the guest's cart, closet and favorites over. */
 export const verifyOtp = (phone: string, code: string) =>
   api<AuthResponse>('/auth/otp/verify/', { method: 'POST', body: { phone, code } });
+
+/** Deletes the account and its personal data. The current session stops working right after. */
+export const deleteAccount = () => api<void>('/auth/me/', { method: 'DELETE' });
 
 export function useUpdateMe() {
   const setUser = useAuth((s) => s.setUser);

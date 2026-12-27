@@ -8,7 +8,7 @@ import { BannerCarousel } from '@/components/home';
 import { Icon, type IconName } from '@/components/Icon';
 import { BottomBar, ScreenHeader } from '@/components/Screen';
 import { Button, Card, Loading, Notice, T } from '@/components/ui';
-import { useScreenWidth } from '@/lib/layout';
+import { NARROW_WIDTH, narrowScreen, useScreenWidth } from '@/lib/layout';
 import { isGuest, useAuth } from '@/lib/auth';
 import { demoPerson } from '@/lib/demo/runtime';
 import { faDigits } from '@/lib/format';
@@ -34,7 +34,7 @@ export default function TryOnStart() {
   const createJob = useCreateJob();
   const user = useAuth((s) => s.user);
   const ads = useBanners('tryon_wait').data ?? [];
-  const width = useScreenWidth();
+  const width = Math.min(useScreenWidth(), NARROW_WIDTH);
 
   const [selected, setSelected] = useState<Selected | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +81,7 @@ export default function TryOnStart() {
   const previewUri = selected?.kind === 'new' ? selected.image.uri : selected?.uri;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.porcelain }}>
+    <View style={narrowScreen}>
       <ScreenHeader title="پرو مجازی" />
       <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: space.xxl, gap: space.xl }}>
         {p && (
